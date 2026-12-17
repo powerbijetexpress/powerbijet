@@ -1,5 +1,7 @@
 # Importacao da biblioteca de sistema do Python para lidar com caminhos de arquivos e pastas
 import os
+import hmac
+import hashlib
 import json
 import time
 import socket
@@ -12,11 +14,11 @@ import io
 # Importacao do modulo matematico math para operacoes auxiliares (arredondamento, log, etc.)
 import math
 # Importacao do objeto datetime para capturar e formatar datas e horas do relatorio
-from datetime import datetime
+from datetime import datetime, timedelta
 # Importacao da biblioteca pandas para manipulacao estruturada de tabelas e dados logisticos
 import pandas as pd
 # Importacao de classes centrais do Flask para servir paginas, JSON e transferir arquivos gerados
-from flask import Flask, jsonify, request, send_file, render_template, send_from_directory, redirect, Response
+from flask import Flask, jsonify, request, send_file, render_template, send_from_directory, redirect, Response, session, render_template_string, url_for
 
 # Importacao do modulo de Banco de Dados relacional SQLite
 import db
@@ -50,6 +52,338 @@ app = Flask(__name__)
 # Permite upload de planilhas pesadas do B.I (até 500 MB)
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024
 
+# Credenciais e sessao de acesso administrativo
+ADMIN_USER = os.environ.get('BI_ADMIN_USER', 'admin')
+ADMIN_PASSWORD = os.environ.get('BI_ADMIN_PASSWORD', 'jet794613')
+app.secret_key = os.environ.get('FLASK_SECRET_KEY') or hashlib.sha256(
+    f"dc-bauru-bi:{ADMIN_USER}:{ADMIN_PASSWORD}".encode('utf-8')
+).hexdigest()
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.permanent_session_lifetime = timedelta(hours=12)
+
+LOGIN_PAGE_HTML = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J&amp;T Express — Acesso Administrativo B.I.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(230, 0, 18, 0.34) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(185, 28, 28, 0.28) 0%, transparent 50%),
+                linear-gradient(135deg, #07090F 0%, #16070B 50%, #090D16 100%);
+            color: #F3F4F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .jt-bg-watermark {
+            position: fixed;
+            inset: -20%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 36px;
+            transform: rotate(-14deg);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            opacity: 0.065;
+        }
+        .jt-bg-row {
+            white-space: nowrap;
+            font-size: clamp(46px, 7vw, 96px);
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+        }
+        .jt-bg-row span {
+            color: #E60012;
+            margin-right: 48px;
+        }
+        .jt-bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 430px;
+        }
+        .login-card {
+            background: rgba(14, 19, 34, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(230, 0, 18, 0.35);
+            border-radius: 20px;
+            padding: 36px 32px 28px;
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.65),
+                0 0 40px rgba(230, 0, 18, 0.14);
+        }
+        .brand-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #E60012 0%, #B91C1C 100%);
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: 1.5px;
+            padding: 10px 22px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(230, 0, 18, 0.35);
+            margin-bottom: 16px;
+        }
+        .brand-header h1 {
+            font-size: 21px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+        .brand-header p {
+            font-size: 13px;
+            color: #9CA3AF;
+        }
+        .error-box {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #FCA5A5;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #D1D5DB;
+            margin-bottom: 7px;
+        }
+        .input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-box i.icon-left {
+            position: absolute;
+            left: 14px;
+            color: #9CA3AF;
+            font-size: 14px;
+            pointer-events: none;
+        }
+        .input-box input {
+            width: 100%;
+            background: rgba(7, 10, 18, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            padding: 12px 42px 12px 40px;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 14.5px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-box input:focus {
+            border-color: #E60012;
+            box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.22);
+        }
+        .toggle-pass {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #9CA3AF;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+        }
+        .toggle-pass:hover { color: #FFFFFF; }
+        .btn-submit {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #E60012 0%, #B91C1C 100%);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(230, 0, 18, 0.32);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .btn-submit:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .btn-submit:active { transform: translateY(0); }
+        .dev-footer {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            font-size: 12.5px;
+            color: #9CA3AF;
+        }
+        .dev-footer strong {
+            color: #F3F4F6;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="jt-bg-grid"></div>
+    <div class="jt-bg-watermark" aria-hidden="true">
+        <div class="jt-bg-row"><span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS</div>
+        <div class="jt-bg-row">J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span></div>
+        <div class="jt-bg-row"><span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS</div>
+        <div class="jt-bg-row">J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span></div>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="brand-header">
+                <div class="brand-badge">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>J&amp;T EXPRESS</span>
+                </div>
+                <h1>Acesso Administrativo</h1>
+                <p>DC Bauru &bull; Painel Operacional &amp; B.I.</p>
+            </div>
+
+            {% if error %}
+            <div class="error-box">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('login_page') }}">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-user icon-left"></i>
+                        <input type="text" id="username" name="username" value="{{ username or '' }}" placeholder="Digite o usuário" autocomplete="username" required autofocus>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock icon-left"></i>
+                        <input type="password" id="password" name="password" placeholder="Digite a senha" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pass" onclick="const p=document.getElementById('password'); const i=this.querySelector('i'); if(p.type==='password'){p.type='text';i.className='fa-solid fa-eye-slash';}else{p.type='password';i.className='fa-solid fa-eye';}" aria-label="Mostrar ou ocultar senha">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Entrar no B.I.</span>
+                </button>
+            </form>
+
+            <div class="dev-footer">
+                Desenvolvido por <strong>Gustavo Frederico</strong>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+"""
+
+def _is_valid_admin_credentials(username, password):
+    if username is None or password is None:
+        return False
+    return (
+        hmac.compare_digest(username.encode('utf-8'), ADMIN_USER.encode('utf-8'))
+        and hmac.compare_digest(password.encode('utf-8'), ADMIN_PASSWORD.encode('utf-8'))
+    )
+
+def _safe_next_url(next_url):
+    if not next_url or not isinstance(next_url, str):
+        return '/'
+    if next_url.startswith('/') and not next_url.startswith('//'):
+        return next_url
+    return '/'
+
+@app.route('/login', methods=['GET', 'POST'])
+def login_page():
+    next_url = _safe_next_url(request.values.get('next'))
+    if session.get('admin_authenticated'):
+        return redirect(next_url)
+    error = None
+    username = ''
+    if request.method == 'POST':
+        username = (request.form.get('username') or '').strip()
+        password = request.form.get('password') or ''
+        if _is_valid_admin_credentials(username, password):
+            session['admin_authenticated'] = True
+            session.permanent = True
+            return redirect(next_url)
+        error = 'Usuário ou senha inválidos.'
+        return render_template_string(LOGIN_PAGE_HTML, error=error, username=username, next_url=next_url), 401
+    return render_template_string(LOGIN_PAGE_HTML, error=error, username=username, next_url=next_url)
+
+@app.route('/logout', methods=['GET', 'POST'])
+def logout_page():
+    session.pop('admin_authenticated', None)
+    return redirect(url_for('login_page'))
+
+@app.before_request
+def require_admin_auth():
+    if request.method == 'OPTIONS':
+        return None
+    if request.path in ('/login', '/logout'):
+        return None
+    if session.get('admin_authenticated'):
+        return None
+    if request.path.startswith('/api/'):
+        auth = request.authorization
+        if auth and _is_valid_admin_credentials(auth.username, auth.password):
+            return None
+        return jsonify({'success': False, 'error': 'Acesso restrito. Faça login como administrador.'}), 401
+    return redirect(url_for('login_page', next=request.full_path.rstrip('?')))
+
 # Controla o tempo da última atualização da planilha de controle em memória
 _last_controle_download_time = 0.0
 
@@ -62,7 +396,7 @@ def add_header(response):
     response.headers['Access-Control-Allow-Origin'] = '*'
     response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
     response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, Accept, X-Requested-With'
-    if request.path.startswith('/api/') or request.path.startswith('/pda') or request.path.endswith('.js') or request.path.endswith('.html') or request.path.endswith('.css'):
+    if request.path in ('/', '/login') or request.path.startswith('/api/') or request.path.startswith('/pda') or request.path.endswith('.js') or request.path.endswith('.html') or request.path.endswith('.css'):
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0'
         response.headers['Pragma'] = 'no-cache'
         response.headers['Expires'] = '-1'
