@@ -6627,11 +6627,12 @@ def api_pda_frota():
             
         payload = request.get_json(force=True)
         codigo = payload.get("codigo")
-        status = payload.get("status", "Disponível")
-        obs = payload.get("obs", "OK")
+        status = payload.get("status") if "status" in payload else None
+        obs = payload.get("obs") if "obs" in payload else None
+        numero_serie = payload.get("numero_serie") if "numero_serie" in payload else None
         if not codigo:
             return jsonify({"success": False, "error": "Código do PDA obrigatório"}), 400
-        db.save_pda_frota_item(codigo, status, obs)
+        db.save_pda_frota_item(codigo, status=status, obs=obs, numero_serie=numero_serie)
         return jsonify({"success": True, "data": db.get_pda_data()})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -6659,7 +6660,7 @@ def api_pda_reset():
         with db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM tb_pda_registros;")
-            cursor.execute("DELETE FROM tb_pda_frota;")
+            cursor.execute("UPDATE tb_pda_frota SET status = 'Disponível', obs = 'OK', updated_at = CURRENT_TIMESTAMP;")
             cursor.execute("DELETE FROM tb_pda_autorizados;")
             conn.commit()
         db.seed_pda_initial_data()

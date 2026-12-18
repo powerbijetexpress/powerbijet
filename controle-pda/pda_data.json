@@ -1,260 +1,311 @@
 {
-  "exported_at": "2026-11-02 21:19:57",
+  "exported_at": "2026-12-18 09:10:53",
   "frota": [
     {
       "codigo": "PDA-00",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-01",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-02",
       "status": "Em Uso",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-03",
       "status": "Em Uso",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-04",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-05",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-06",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-07",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-08",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-09",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-10",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-11",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-12",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-13",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-14",
       "status": "Em Uso",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-15",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-16",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-17",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-18",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-19",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-20",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-21",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-22",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-23",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-24",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-25",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-26",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-27",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-28",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-29",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-30",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-31",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-32",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-33",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-34",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-35",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-36",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-37",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-38",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-39",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-40",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-41",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-42",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-43",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-44",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-45",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-46",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-47",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-48",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-49",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     },
     {
       "codigo": "PDA-50",
       "status": "Disponível",
-      "obs": "OK"
+      "obs": "OK",
+      "numero_serie": ""
     }
   ],
   "autorizados": {

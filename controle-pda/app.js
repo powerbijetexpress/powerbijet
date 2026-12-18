@@ -121,6 +121,8 @@ class PDAControlApp {
     this.reportInicio = { ...DEFAULT_REPORT_INICIO };
     this.isOnline = false;
     this.isSyncing = false;
+    this.isSavingSerial = false;
+    this.pendingServerData = null;
     this.lastDataHash = '';
     this.syncChannel = null;
     this.quadroFilterStatus = 'TODOS';
@@ -211,6 +213,7 @@ class PDAControlApp {
 
   handleIncomingBroadcast(payload) {
     if (!payload) return;
+    if (this.isEditingSerial()) return;
     if (Array.isArray(payload.frota)) this.frota = payload.frota;
     if (Array.isArray(payload.registros)) this.registros = payload.registros;
     if (payload.autorizados) this.autorizados = payload.autorizados;
@@ -262,13 +265,19 @@ class PDAControlApp {
     (this.frota || []).forEach(item => {
       if (!item || !item.codigo) return;
       const normCod = this.normalizePdaCode(item.codigo);
+      const itemSerial = item.numero_serie ? String(item.numero_serie).trim() : '';
       if (!uniqueMap.has(normCod)) {
         uniqueMap.set(normCod, {
           codigo: normCod,
           status: this.normalizeStatus(item.status),
-          obs: item.obs || 'OK'
+          obs: item.obs || 'OK',
+          numero_serie: itemSerial
         });
       } else {
+        const existing = uniqueMap.get(normCod);
+        if (itemSerial && !existing.numero_serie) {
+          existing.numero_serie = itemSerial;
+        }
         changed = true;
       }
     });
@@ -281,7 +290,8 @@ class PDAControlApp {
         uniqueMap.set(codigo, {
           codigo: codigo,
           status: 'Disponível',
-          obs: 'OK'
+          obs: 'OK',
+          numero_serie: ''
         });
         changed = true;
       }
@@ -323,7 +333,8 @@ class PDAControlApp {
       this.frota.push({
         codigo: `PDA-${num}`,
         status: 'Disponível',
-        obs: 'OK'
+        obs: 'OK',
+        numero_serie: ''
       });
     }
   }
@@ -386,8 +397,19 @@ class PDAControlApp {
     }
   }
 
+  isEditingSerial() {
+    if (this.isSavingSerial) return true;
+    if (typeof document === 'undefined') return false;
+    const active = document.activeElement;
+    return !!(active && active.classList && active.classList.contains('pda-serial-input'));
+  }
+
   applyServerData(data) {
     if (!data) return;
+    if (this.isEditingSerial()) {
+      this.pendingServerData = data;
+      return;
+    }
 
     const srvFrota = data.frota || [];
     const srvAut = data.autorizados || {};
@@ -466,6 +488,7 @@ class PDAControlApp {
   // Conexão e Sincronização 100% com o Banco de Dados (SQLite/PostgreSQL) - FONTE ÚNICA DA VERDADE
   async fetchFromDatabase(silent = false) {
     if (this.isSyncing) return;
+    if (silent && this.isEditingSerial()) return;
     try {
       const json = await this.requestApi(`/api/pda/data?_=${Date.now()}`, {
         method: 'GET',
@@ -630,7 +653,8 @@ class PDAControlApp {
     disponiveis.forEach(pda => {
       const opt = document.createElement('option');
       opt.value = pda.codigo;
-      opt.innerText = `${pda.codigo} (Disponível)`;
+      const snTxt = pda.numero_serie ? ` • S/N: ${pda.numero_serie}` : '';
+      opt.innerText = `${pda.codigo}${snTxt} (Disponível)`;
       selectPda.appendChild(opt);
     });
 
@@ -682,7 +706,8 @@ class PDAControlApp {
 
     let filtrados = ordenados.filter(pda => {
       const normStatus = this.normalizeStatus(pda.status);
-      const matchSearch = pda.codigo.toLowerCase().includes(searchTerm);
+      const snVal = (pda.numero_serie || '').toLowerCase();
+      const matchSearch = pda.codigo.toLowerCase().includes(searchTerm) || snVal.includes(searchTerm);
       const matchStatus = (this.quadroFilterStatus === 'TODOS') ||
                           (this.normalizeStatus(this.quadroFilterStatus) === normStatus);
       return matchSearch && matchStatus;
@@ -697,6 +722,28 @@ class PDAControlApp {
     filtrados.forEach(pda => {
       const normStatus = this.normalizeStatus(pda.status);
       const regAtual = normStatus === 'Em Uso' ? this.registros.find(r => r.pda === pda.codigo && this.normalizeStatus(r.status) === 'Em Uso') : null;
+      const rawSerial = (pda.numero_serie || '').trim();
+      const safeSerial = rawSerial
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const serialFieldHtml = `
+        <div class="flex items-center gap-1 bg-slate-50/90 hover:bg-slate-100/80 focus-within:bg-white border border-slate-200 focus-within:border-slate-400 rounded-md px-1.5 py-0.5 transition" title="Número de série fixo do ${pda.codigo}">
+          <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tight select-none shrink-0">S/N:</span>
+          <input
+            type="text"
+            class="pda-serial-input w-full min-w-0 bg-transparent text-[10px] font-mono font-semibold text-slate-700 placeholder-slate-400/70 focus:outline-none"
+            data-codigo="${pda.codigo}"
+            value="${safeSerial}"
+            placeholder="Nº de série..."
+            onchange="pdaApp.savePdaSerial('${pda.codigo}', this.value)"
+            onblur="pdaApp.savePdaSerial('${pda.codigo}', this.value)"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+          >
+        </div>
+      `;
 
       if (normStatus === 'Em Uso') {
         const dataRet = regAtual ? new Date(regAtual.dataRetirada) : null;
@@ -709,15 +756,18 @@ class PDAControlApp {
         }
 
         html += `
-          <div class="bg-slate-50 rounded-xl border border-amber-300 p-3 shadow-xs transition flex flex-col justify-between space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-slate-900 tracking-tight">${pda.codigo}</span>
-              <div class="flex items-center gap-1.5">
-                <button onclick="pdaApp.excluirPda('${pda.codigo}', event)" class="opacity-40 hover:opacity-100 text-slate-400 hover:text-rose-600 transition p-0.5 rounded cursor-pointer" title="Excluir ${pda.codigo}">
-                  <i class="fa-solid fa-trash-can text-[10px]"></i>
-                </button>
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <div class="bg-slate-50 rounded-xl border border-amber-300 p-3 shadow-xs transition flex flex-col justify-between space-y-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-900 tracking-tight">${pda.codigo}</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="pdaApp.excluirPda('${pda.codigo}', event)" class="opacity-40 hover:opacity-100 text-slate-400 hover:text-rose-600 transition p-0.5 rounded cursor-pointer" title="Excluir ${pda.codigo}">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                  </button>
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                </div>
               </div>
+              ${serialFieldHtml}
             </div>
             <div class="text-xs text-slate-700 space-y-0.5">
               <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded inline-block mb-0.5">${regAtual ? regAtual.setor : 'Em Uso'}</span>
@@ -731,15 +781,18 @@ class PDAControlApp {
         `;
       } else if (normStatus === 'Avaria') {
         html += `
-          <div class="bg-slate-50 rounded-xl border border-rose-300 p-3 shadow-xs transition flex flex-col justify-between space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-slate-900 tracking-tight">${pda.codigo}</span>
-              <div class="flex items-center gap-1.5">
-                <button onclick="pdaApp.excluirPda('${pda.codigo}', event)" class="opacity-40 hover:opacity-100 text-slate-400 hover:text-rose-600 transition p-0.5 rounded cursor-pointer" title="Excluir ${pda.codigo}">
-                  <i class="fa-solid fa-trash-can text-[10px]"></i>
-                </button>
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <div class="bg-slate-50 rounded-xl border border-rose-300 p-3 shadow-xs transition flex flex-col justify-between space-y-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-900 tracking-tight">${pda.codigo}</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="pdaApp.excluirPda('${pda.codigo}', event)" class="opacity-40 hover:opacity-100 text-slate-400 hover:text-rose-600 transition p-0.5 rounded cursor-pointer" title="Excluir ${pda.codigo}">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                  </button>
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                </div>
               </div>
+              ${serialFieldHtml}
             </div>
             <div class="text-xs text-rose-800 space-y-0.5">
               <span class="text-[10px] font-semibold text-rose-800 bg-rose-50 px-1.5 py-0.5 rounded inline-block mb-0.5">Avaria</span>
@@ -753,15 +806,18 @@ class PDAControlApp {
       } else {
         // Disponível (default fallback para nunca deixar vazio)
         html += `
-          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-emerald-300 hover:shadow-sm transition flex flex-col justify-between space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-slate-800 tracking-tight">${pda.codigo}</span>
-              <div class="flex items-center gap-1.5">
-                <button onclick="pdaApp.excluirPda('${pda.codigo}', event)" class="opacity-40 hover:opacity-100 text-slate-400 hover:text-rose-600 transition p-0.5 rounded cursor-pointer" title="Excluir ${pda.codigo}">
-                  <i class="fa-solid fa-trash-can text-[10px]"></i>
-                </button>
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-emerald-300 hover:shadow-sm transition flex flex-col justify-between space-y-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-800 tracking-tight">${pda.codigo}</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="pdaApp.excluirPda('${pda.codigo}', event)" class="opacity-40 hover:opacity-100 text-slate-400 hover:text-rose-600 transition p-0.5 rounded cursor-pointer" title="Excluir ${pda.codigo}">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                  </button>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                </div>
               </div>
+              ${serialFieldHtml}
             </div>
             <div>
               <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block mb-0.5">Disponível</span>
@@ -778,13 +834,64 @@ class PDAControlApp {
     container.innerHTML = html;
   }
 
+  async savePdaSerial(codigo, rawValue) {
+    const normCod = this.normalizePdaCode(codigo);
+    const pda = this.frota.find(p => p.codigo === normCod);
+    if (!pda) return;
+
+    const cleanSerial = String(rawValue || '').trim();
+    const prevSerial = String(pda.numero_serie || '').trim();
+    if (cleanSerial === prevSerial) {
+      if (this.pendingServerData && !this.isEditingSerial()) {
+        const pending = this.pendingServerData;
+        this.pendingServerData = null;
+        this.applyServerData(pending);
+      }
+      return;
+    }
+
+    pda.numero_serie = cleanSerial;
+    this.isSavingSerial = true;
+    this.saveFrota(false);
+    this.populatePdaSelect();
+    this.renderListaEmUso();
+
+    try {
+      const json = await this.requestApi('/api/pda/frota', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          codigo: normCod,
+          numero_serie: cleanSerial
+        })
+      });
+      this.isSavingSerial = false;
+      this.pendingServerData = null;
+      if (json && json.success && json.data) {
+        this.applyServerData(json.data);
+      }
+      this.showToast(
+        cleanSerial
+          ? `Nº de série "${cleanSerial}" fixado no ${normCod}!`
+          : `Nº de série removido do ${normCod}.`,
+        'success'
+      );
+    } catch (err) {
+      this.isSavingSerial = false;
+      this.showToast(`Nº de série salvo localmente no ${normCod} (Servidor Offline).`, 'warning');
+      this.syncToDatabase(true);
+    }
+  }
+
   // MODAL DE RETIRADA RÁPIDA
   openModalRetiradaRapida(codigoPda) {
     const elCod = document.getElementById('modalRetiradaPdaCodigo');
     const elHid = document.getElementById('modalRetiradaPdaHidden');
     const elNome = document.getElementById('inputModalOperadorNome');
     const elObs = document.getElementById('inputModalObs');
-    if (elCod) elCod.innerText = codigoPda;
+    const pdaRef = this.frota.find(p => p.codigo === codigoPda);
+    const snSuffix = (pdaRef && pdaRef.numero_serie) ? ` (S/N: ${pdaRef.numero_serie})` : '';
+    if (elCod) elCod.innerText = `${codigoPda}${snSuffix}`;
     if (elHid) elHid.value = codigoPda;
     if (elNome) elNome.value = '';
     if (elObs) elObs.value = '';
@@ -1113,11 +1220,17 @@ class PDAControlApp {
 
       const alertaHora = horasUso >= 8 ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white';
 
+      const pdaObj = this.frota.find(p => p.codigo === reg.pda);
+      const snBadge = (pdaObj && pdaObj.numero_serie)
+        ? `<span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-500 border border-slate-200">S/N: ${pdaObj.numero_serie}</span>`
+        : '';
+
       html += `
         <div class="p-3.5 rounded-xl border ${alertaHora} shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="space-y-0.5">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">${reg.pda}</span>
+              ${snBadge}
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Turno ${reg.turno}</span>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${reg.setor}</span>
               ${horasUso >= 8 ? '<span class="text-[10px] font-semibold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">+8h Em Uso</span>' : ''}
@@ -1184,7 +1297,9 @@ class PDAControlApp {
 
     let filtrados = this.registros.filter(r => {
       const normRStatus = this.normalizeStatus(r.status);
-      const matchSearch = r.responsavel.toLowerCase().includes(sSearch) || r.pda.toLowerCase().includes(sSearch);
+      const pdaObj = this.frota.find(p => p.codigo === r.pda);
+      const snVal = (pdaObj && pdaObj.numero_serie ? pdaObj.numero_serie : '').toLowerCase();
+      const matchSearch = r.responsavel.toLowerCase().includes(sSearch) || r.pda.toLowerCase().includes(sSearch) || snVal.includes(sSearch);
       const matchTurno = !sTurno || r.turno === sTurno;
       const matchSetor = !sSetor || r.setor === sSetor;
       const matchStatus = !sStatus || normRStatus === this.normalizeStatus(sStatus) || r.status === sStatus;
@@ -1219,9 +1334,14 @@ class PDAControlApp {
       if (normSt === 'Devolvido' || r.status === 'Devolvido') statusBadge = `<span class="px-2 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800">Devolvido</span>`;
       if (normSt === 'Avaria') statusBadge = `<span class="px-2 py-0.5 rounded font-semibold bg-rose-100 text-rose-800">Avaria</span>`;
 
+      const pdaObjHist = this.frota.find(p => p.codigo === r.pda);
+      const snHistHtml = (pdaObjHist && pdaObjHist.numero_serie)
+        ? `<div class="text-[10px] font-mono font-normal text-slate-400">S/N: ${pdaObjHist.numero_serie}</div>`
+        : '';
+
       html += `
         <tr class="hover:bg-slate-50 transition">
-          <td class="p-2.5 font-bold text-slate-800">${r.pda}</td>
+          <td class="p-2.5 font-bold text-slate-800">${r.pda}${snHistHtml}</td>
           <td class="p-2.5 font-medium text-slate-700">${r.responsavel}</td>
           <td class="p-2.5">${r.turno}</td>
           <td class="p-2.5">${r.setor}</td>
@@ -1458,7 +1578,7 @@ class PDAControlApp {
       return;
     }
 
-    this.frota.push({ codigo: codigo, status: 'Disponível', obs: 'Novo cadastrado' });
+    this.frota.push({ codigo: codigo, status: 'Disponível', obs: 'Novo cadastrado', numero_serie: '' });
     this.saveFrota(false);
     document.getElementById('addPdaCodigo').value = '';
     this.renderAll();
@@ -1530,19 +1650,23 @@ class PDAControlApp {
       return;
     }
 
-    const data = this.registros.map(r => ({
-      'ID Registro': r.id,
-      'PDA': r.pda,
-      'Turno': r.turno,
-      'Responsável': r.responsavel,
-      'Setor': r.setor,
-      'Data Retirada': r.dataRetirada ? new Date(r.dataRetirada).toLocaleString('pt-BR') : '',
-      'Data Devolução': r.dataDevolucao ? new Date(r.dataDevolucao).toLocaleString('pt-BR') : '',
-      'Status': r.status,
-      'Estado Devolução': r.estadoDevolucao || '',
-      'Obs Retirada': r.obsRetirada || '',
-      'Obs Devolução': r.obsDevolucao || ''
-    }));
+    const data = this.registros.map(r => {
+      const pdaObj = this.frota.find(p => p.codigo === r.pda);
+      return {
+        'ID Registro': r.id,
+        'PDA': r.pda,
+        'Nº de Série': (pdaObj && pdaObj.numero_serie) ? pdaObj.numero_serie : '',
+        'Turno': r.turno,
+        'Responsável': r.responsavel,
+        'Setor': r.setor,
+        'Data Retirada': r.dataRetirada ? new Date(r.dataRetirada).toLocaleString('pt-BR') : '',
+        'Data Devolução': r.dataDevolucao ? new Date(r.dataDevolucao).toLocaleString('pt-BR') : '',
+        'Status': r.status,
+        'Estado Devolução': r.estadoDevolucao || '',
+        'Obs Retirada': r.obsRetirada || '',
+        'Obs Devolução': r.obsDevolucao || ''
+      };
+    });
 
     const ws = XLSX.utils.json_to_sheet(data);
     const wb = XLSX.utils.book_new();

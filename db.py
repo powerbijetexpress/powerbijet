@@ -203,10 +203,20 @@ def init_db():
                 codigo TEXT PRIMARY KEY,
                 status TEXT DEFAULT 'Disponível',
                 obs TEXT DEFAULT 'OK',
+                numero_serie TEXT DEFAULT '',
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_pda_frota_status ON tb_pda_frota(status);")
+
+        # Migração automática: garante que a coluna 'numero_serie' exista na tb_pda_frota
+        cursor.execute("PRAGMA table_info(tb_pda_frota);")
+        pda_frota_cols = [c[1] for c in cursor.fetchall()]
+        if 'numero_serie' not in pda_frota_cols:
+            try:
+                cursor.execute("ALTER TABLE tb_pda_frota ADD COLUMN numero_serie TEXT DEFAULT '';")
+            except Exception:
+                pass
 
         # 11. Tabela de Responsáveis Autorizados por Turno
         cursor.execute("""
@@ -987,12 +997,12 @@ def get_pda_data():
         cursor = conn.cursor()
         
         # 1. Frota
-        cursor.execute("SELECT codigo, status, obs FROM tb_pda_frota;")
+        cursor.execute("SELECT codigo, status, obs, COALESCE(numero_serie, '') AS numero_serie FROM tb_pda_frota;")
         frota_rows = cursor.fetchall()
         
         if len(frota_rows) == 0:
             seed_pda_initial_data(force=True)
-            cursor.execute("SELECT codigo, status, obs FROM tb_pda_frota;")
+            cursor.execute("SELECT codigo, status, obs, COALESCE(numero_serie, '') AS numero_serie FROM tb_pda_frota;")
             frota_rows = cursor.fetchall()
 
         frota_map = {}
@@ -1000,11 +1010,14 @@ def get_pda_data():
             cod = normalize_pda_codigo(r["codigo"])
             if cod:
                 st = normalize_pda_status(r["status"])
-                if cod not in frota_map or st in ("Em Uso", "Avaria"):
+                sn = (r["numero_serie"] or "").strip()
+                if cod not in frota_map or st in ("Em Uso", "Avaria") or (sn and not frota_map[cod].get("numero_serie")):
+                    prev_sn = frota_map.get(cod, {}).get("numero_serie", "")
                     frota_map[cod] = {
                         "codigo": cod,
-                        "status": st,
-                        "obs": r["obs"] or "OK"
+                        "status": st if (cod not in frota_map or st in ("Em Uso", "Avaria")) else frota_map[cod]["status"],
+                        "obs": (r["obs"] or "OK") if (cod not in frota_map or st in ("Em Uso", "Avaria")) else frota_map[cod]["obs"],
+                        "numero_serie": sn or prev_sn
                     }
 
         # Garante exatamente de PDA-00 a PDA-50
@@ -1014,7 +1027,8 @@ def get_pda_data():
                 frota_map[cod] = {
                     "codigo": cod,
                     "status": "Disponível",
-                    "obs": "OK"
+                    "obs": "OK",
+                    "numero_serie": ""
                 }
 
         frota = list(frota_map.values())
@@ -1103,15 +1117,20 @@ def save_pda_data(payload):
                 cod = normalize_pda_codigo(item.get("codigo", ""))
                 st = normalize_pda_status(item.get("status", "Disponível"))
                 obs = item.get("obs", "OK")
+                sn = str(item.get("numero_serie") or "").strip()
                 if cod:
                     cursor.execute("""
-                        INSERT INTO tb_pda_frota (codigo, status, obs, updated_at)
-                        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                        INSERT INTO tb_pda_frota (codigo, status, obs, numero_serie, updated_at)
+                        VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
                         ON CONFLICT(codigo) DO UPDATE SET
                             status = excluded.status,
                             obs = excluded.obs,
+                            numero_serie = CASE
+                                WHEN excluded.numero_serie != '' THEN excluded.numero_serie
+                                ELSE COALESCE(tb_pda_frota.numero_serie, '')
+                            END,
                             updated_at = CURRENT_TIMESTAMP;
-                    """, (cod, st, obs))
+                    """, (cod, st, obs, sn))
                     
         # Autorizados
         if "autorizados" in payload and isinstance(payload["autorizados"], dict):
@@ -1255,18 +1274,33 @@ def delete_pda_registro(reg_id):
     _backup_pda_json(data)
     return True
 
-def save_pda_frota_item(codigo, status="Disponível", obs="OK"):
-    """Cadastra ou altera o status de um PDA específico."""
+def save_pda_frota_item(codigo, status=None, obs=None, numero_serie=None):
+    """Cadastra ou altera o status, observação ou número de série fixo de um PDA específico."""
     init_db()
     cod = normalize_pda_codigo(codigo)
-    st = normalize_pda_status(status)
+    if not cod:
+        return False
     with get_connection() as conn:
         cursor = conn.cursor()
+        cursor.execute("SELECT status, obs, COALESCE(numero_serie, '') AS numero_serie FROM tb_pda_frota WHERE codigo = ?;", (cod,))
+        existing = cursor.fetchone()
+        cur_status = existing["status"] if existing else "Disponível"
+        cur_obs = existing["obs"] if existing else "OK"
+        cur_sn = existing["numero_serie"] if existing else ""
+
+        final_st = normalize_pda_status(status) if status is not None else normalize_pda_status(cur_status)
+        final_obs = obs if obs is not None else (cur_obs or "OK")
+        final_sn = str(numero_serie).strip() if numero_serie is not None else (cur_sn or "")
+
         cursor.execute("""
-            INSERT INTO tb_pda_frota (codigo, status, obs, updated_at)
-            VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-            ON CONFLICT(codigo) DO UPDATE SET status = excluded.status, obs = excluded.obs, updated_at = CURRENT_TIMESTAMP;
-        """, (cod, st, obs))
+            INSERT INTO tb_pda_frota (codigo, status, obs, numero_serie, updated_at)
+            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(codigo) DO UPDATE SET
+                status = excluded.status,
+                obs = excluded.obs,
+                numero_serie = excluded.numero_serie,
+                updated_at = CURRENT_TIMESTAMP;
+        """, (cod, final_st, final_obs, final_sn))
         conn.commit()
     data = get_pda_data()
     _backup_pda_json(data)
@@ -1298,7 +1332,7 @@ def seed_pda_initial_data(force=False):
             return
         
         # 1. Limpa registros duplicados / códigos com 3 dígitos (ex: PDA-037 -> PDA-37)
-        cursor.execute("SELECT codigo, status, obs FROM tb_pda_frota;")
+        cursor.execute("SELECT codigo, status, obs, COALESCE(numero_serie, '') AS numero_serie FROM tb_pda_frota;")
         current_rows = cursor.fetchall()
         for r in current_rows:
             old_cod = r["codigo"]
@@ -1306,10 +1340,14 @@ def seed_pda_initial_data(force=False):
             if new_cod and new_cod != old_cod:
                 cursor.execute("DELETE FROM tb_pda_frota WHERE codigo = ?;", (old_cod,))
                 cursor.execute("""
-                    INSERT INTO tb_pda_frota (codigo, status, obs, updated_at)
-                    VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-                    ON CONFLICT(codigo) DO UPDATE SET status = excluded.status, obs = excluded.obs, updated_at = CURRENT_TIMESTAMP;
-                """, (new_cod, r["status"], r["obs"]))
+                    INSERT INTO tb_pda_frota (codigo, status, obs, numero_serie, updated_at)
+                    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+                    ON CONFLICT(codigo) DO UPDATE SET
+                        status = excluded.status,
+                        obs = excluded.obs,
+                        numero_serie = CASE WHEN excluded.numero_serie != '' THEN excluded.numero_serie ELSE COALESCE(tb_pda_frota.numero_serie, '') END,
+                        updated_at = CURRENT_TIMESTAMP;
+                """, (new_cod, r["status"], r["obs"], r["numero_serie"] or ""))
                 cursor.execute("UPDATE tb_pda_registros SET pda = ? WHERE pda = ?;", (new_cod, old_cod))
 
         # 2. Garante todos os 51 PDAs de PDA-00 a PDA-50
