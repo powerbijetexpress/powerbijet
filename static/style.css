@@ -1,15 +1,21 @@
 /* Base Variables & Reset - Cabecalho de configuracao de variaveis globais e reset de layout */
 :root {
-    /* Define a cor de fundo primaria do dashboard em tom azul escuro quase preto */
-    --bg-primary: #080B11;
-    /* Define a cor de fundo secundaria para a barra lateral em tom azul escuro cinzento */
-    --bg-secondary: #0F131E;
-    /* Define a cor de fundo dos paineis e cards de alta performance */
-    --bg-card: #0E1322;
+    /* Define a cor de fundo primaria do dashboard em tom escuro neutro/carmesim do tema J&T */
+    --bg-primary: #090609;
+    /* Define a cor de fundo secundaria para a barra lateral com glassmorphism fumê sem azul */
+    --bg-secondary: linear-gradient(165deg, rgba(24, 10, 15, 0.72) 0%, rgba(9, 7, 10, 0.80) 100%);
+    /* Define a cor de fundo dos paineis e cards em vidro fumê translúcido */
+    --bg-card: linear-gradient(145deg, rgba(24, 11, 16, 0.58) 0%, rgba(10, 8, 11, 0.68) 100%);
     /* Define a cor translúcida das bordas finas para o efeito de vidro */
-    --border-color: rgba(255, 255, 255, 0.08);
-    /* Define a cor azul brilhante para destaque de bordas ativas ao passar o mouse */
-    --border-hover: rgba(59, 130, 246, 0.4);
+    --border-color: rgba(255, 255, 255, 0.09);
+    /* Define a cor vermelha J&T para destaque de bordas ativas ao passar o mouse */
+    --border-hover: rgba(230, 0, 18, 0.45);
+    
+    /* Paleta oficial J&T Express da tela de login */
+    --jt-red: #E60012;
+    --jt-red-dark: #B91C1C;
+    --jt-red-soft: #FCA5A5;
+    --jt-red-light: #F87171;
     
     /* Define a cor principal do texto em tom cinza muito claro para excelente contraste */
     --text-primary: #F3F4F6;
@@ -18,9 +24,9 @@
     /* Define a cor escura para textos menos importantes ou marcas d'água */
     --text-muted: #6B7280;
     
-    /* Define o tom azul eletrico para icones e botoes primarios */
+    /* Define o tom azul para icones informativos */
     --color-blue: #3B82F6;
-    /* Define o azul escuro utilizado em degradês corporativos */
+    /* Define o azul escuro utilizado em detalhes semanticos */
     --color-blue-dark: #1E3A8A;
     /* Define a cor verde para sinalizar sucesso e remessas concluidas */
     --color-green: #10B981;
@@ -55,18 +61,110 @@
 body {
     /* Aplica a tipografia Outfit como fonte principal */
     font-family: var(--font-primary);
-    /* Define a cor de fundo escura do corpo do documento - ligeiramente mais escura no desktop para profundidade */
-    background-color: #040508;
+    /* Mesmo fundo gradiente e brilhos radiais J&T Express da tela de login */
+    background:
+        radial-gradient(circle at 18% 20%, rgba(230, 0, 18, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(185, 28, 28, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #07090F 0%, #16070B 50%, #090D16 100%);
+    background-attachment: fixed;
     /* Define a cor clara padrao do texto do documento */
     color: var(--text-primary);
     /* Oculta barra de rolagem horizontal desnecessaria */
     overflow-x: hidden;
     /* Define a altura do corpo como 100% da viewport vertical */
     height: 100vh;
+    position: relative;
+}
+
+/* Grade sutil e marca d'água J&T Express idênticas à tela de login */
+.jt-bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.jt-bg-watermark {
+    position: fixed;
+    inset: -20%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 36px;
+    transform: rotate(-14deg);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    opacity: 0.055;
+}
+
+.jt-bg-row {
+    white-space: nowrap;
+    font-size: clamp(46px, 7vw, 96px);
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #FFFFFF;
+    text-transform: uppercase;
+}
+
+.jt-bg-row span {
+    color: #E60012;
+    margin-right: 48px;
+}
+
+/* Mascote oficial J&T Express posicionado proporcionalmente na faixa lateral direita */
+.jt-mascot-gutter {
+    position: fixed;
+    right: 8px;
+    bottom: 18px;
+    width: min(152px, calc((100vw - 1600px) / 2 - 14px));
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.jt-mascot-gutter img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter:
+        drop-shadow(0 14px 26px rgba(0, 0, 0, 0.78))
+        drop-shadow(0 0 22px rgba(230, 0, 18, 0.28));
+}
+
+@media (max-width: 1719px) {
+    .jt-mascot-gutter {
+        display: none;
+    }
+}
+
+/* Scrollbar personalizada no tema escuro J&T */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(7, 9, 15, 0.65);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(230, 0, 18, 0.35);
+    border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(230, 0, 18, 0.6);
 }
 
 /* Layout geral do Container Principal */
 .app-container {
+    position: relative;
+    z-index: 1;
     /* Habilita flexbox para alinhar a barra lateral e a area de conteudo principal */
     display: flex;
     /* Ocupa 100% da altura util da tela */
@@ -77,20 +175,28 @@ body {
     max-width: 1600px;
     /* Centraliza o painel na tela */
     margin: 0 auto;
-    /* Adiciona a cor de fundo padrao do dashboard */
-    background-color: var(--bg-primary);
-    /* Sombra elegante ao redor do container no desktop */
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    /* Fundo transparente para revelar o fundo J&T da tela de login */
+    background: transparent;
 }
 
-/* Barra Lateral (Sidebar) de Filtros */
+/* Barra Lateral (Sidebar) de Filtros no padrao floating glass card do login */
 .sidebar {
-    /* Define a largura fixa de 270 pixels para o painel de filtros - reduzido para melhor aproveitamento de tela */
-    width: 270px;
-    /* Aplica a cor de fundo secundaria escura */
-    background-color: var(--bg-secondary);
-    /* Desenha uma linha fina divisória vertical do lado direito do painel */
-    border-right: 1px solid var(--border-color);
+    /* Define a largura fixa de 268 pixels para o painel lateral */
+    width: 268px;
+    /* Espacamento externo e altura ajustada para flutuar como card glass */
+    margin: 14px 0 14px 14px;
+    height: calc(100vh - 28px);
+    border-radius: 20px;
+    overflow: hidden;
+    /* Mesmo fundo glassmorphism fumê sem tom azul */
+    background: var(--bg-secondary);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(230, 0, 18, 0.28);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 25px 60px rgba(0, 0, 0, 0.58),
+        0 0 36px rgba(230, 0, 18, 0.12);
     /* Alinha o cabecalho, os filtros e o rodape verticalmente usando flexbox */
     display: flex;
     /* Direciona o alinhamento flexbox para coluna */
@@ -103,192 +209,168 @@ body {
 
 /* Cabecalho da barra lateral contendo o logo */
 .sidebar-header {
-    /* Adiciona espacamento interno de 20 pixels */
-    padding: 20px;
-    /* Desenha uma linha fina divisória horizontal na base do cabecalho */
-    border-bottom: 1px solid var(--border-color);
-}
-
-/* Container do logotipo */
-.logo {
-    /* Alinha icone e texto horizontalmente com flexbox */
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
-    /* Centraliza os itens verticalmente */
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+/* Container do logotipo (espelho do brand-header da tela de login) */
+.logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    width: 100%;
+}
+
+.logo-badge {
+    display: inline-flex;
     align-items: center;
-    /* Define espaco de 12 pixels entre icone e texto */
-    gap: 12px;
+    gap: 8px;
+    background: linear-gradient(135deg, #E60012 0%, #B91C1C 100%);
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 1.2px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(230, 0, 18, 0.36);
 }
 
-/* Icone vetorial do logo */
-.logo i {
-    /* Define o tamanho do icone */
-    font-size: 24px;
-    /* Aplica a cor azul de destaque ao icone */
-    color: var(--color-blue);
-    /* Cria um efeito de brilho neon azul suave atras do icone */
-    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+.logo-badge i {
+    font-size: 16px;
+    color: #FFFFFF;
 }
 
-/* Nome comercial do logotipo */
-.logo span {
-    /* Ajusta o tamanho da fonte */
-    font-size: 22px;
-    /* Define peso de fonte em negrito */
-    font-weight: 700;
-    /* Ajusta o espacamento entre letras */
-    letter-spacing: 0.5px;
-    /* Cria um degradê de branco para azul para aplicar no texto do logo */
-    background: linear-gradient(135deg, #FFF, var(--color-blue));
-    /* Recorta o fundo degradê no formato das letras do texto */
-    -webkit-background-clip: text;
-    /* Oculta a cor sólida nativa do texto para revelar o degradê */
-    -webkit-text-fill-color: transparent;
+.logo-badge span {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #FFFFFF;
+    -webkit-text-fill-color: #FFFFFF;
+    background: none;
+}
+
+.logo-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #9CA3AF;
+    letter-spacing: 0.3px;
+    padding-left: 2px;
 }
 
 /* Secao rolável contendo os controles de filtros */
 .filter-section {
-    /* Espacamento interno de 20 pixels */
-    padding: 20px;
-    /* Permite que o bloco cresca ocupando o espaco vertical restante */
-    flex-grow: 1;
-    /* Habilita rolagem vertical automatica se a lista de filtros exceder o espaço */
+    padding: 12px 14px 14px;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
 }
 
 /* Titulo da secao de filtros */
 .filter-section h3 {
-    /* Ajusta tamanho da fonte */
-    font-size: 14px;
-    /* Coloca todas as letras em maiusculo */
+    font-size: 11.5px;
     text-transform: uppercase;
-    /* Adiciona espacamento entre letras */
     letter-spacing: 1px;
-    /* Aplica cor cinza para texto secundario */
-    color: var(--text-secondary);
-    /* Adiciona espaco de 20 pixels na base do titulo */
-    margin-bottom: 20px;
-    /* Alinha icone e titulo usando flexbox */
+    color: #D1D5DB;
+    margin-bottom: 10px;
     display: flex;
-    /* Centraliza verticalmente */
     align-items: center;
-    /* Espaco de 8 pixels entre icone e texto */
-    gap: 8px;
+    gap: 7px;
+}
+
+.filter-section h3 i {
+    color: var(--jt-red-light);
+    font-size: 11.5px;
+}
+
+.filter-section p {
+    font-size: 11.5px !important;
+    line-height: 1.38 !important;
+    margin-bottom: 10px !important;
+    color: #9CA3AF !important;
 }
 
 /* Container de controle de cada campo individual de filtro */
 .filter-group {
-    /* Adiciona espaco de 20 pixels na base do grupo para separar os filtros */
-    margin-bottom: 20px;
+    margin-bottom: 10px;
 }
 
 /* Rotulo do campo de filtro */
 .filter-group label {
-    /* Define como bloco para que o rotulo fique acima do campo */
     display: block;
-    /* Ajusta o tamanho da fonte */
-    font-size: 12px;
-    /* Peso da fonte em negrito medio */
-    font-weight: 500;
-    /* Aplica a cor cinza no rotulo */
-    color: var(--text-secondary);
-    /* Adiciona espaco de 8 pixels entre rotulo e campo de input */
-    margin-bottom: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #D1D5DB;
+    margin-bottom: 5px;
 }
 
-/* Inputs de data e seletores dropdown da barra lateral */
+/* Inputs de data e seletores dropdown da barra lateral (mesmo estilo do login) */
 .filter-group input[type="date"],
 .filter-group select {
-    /* Ocupa 100% da largura util da barra lateral */
     width: 100%;
-    /* Aplica fundo preto extremamente transparente */
-    background-color: rgba(255, 255, 255, 0.03);
-    /* Desenha borda fina escura ao redor do campo */
-    border: 1px solid var(--border-color);
-    /* Arredonda os cantos dos campos em 8 pixels */
-    border-radius: 8px;
-    /* Espacamento interno de 10 pixels verticais e 14 pixels horizontais */
-    padding: 10px 14px;
-    /* Define cor branca para a escrita */
-    color: var(--text-primary);
-    /* Garante uso da fonte Outfit */
+    background-color: rgba(10, 7, 10, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #FFFFFF;
     font-family: var(--font-primary);
-    /* Ajusta tamanho da fonte */
-    font-size: 14px;
-    /* Oculta contorno padrao azul do navegador */
+    font-size: 13px;
     outline: none;
-    /* Aplica transicao suave para alteracao de cor ao focar no campo */
-    transition: var(--transition-smooth);
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
 /* Efeito ao focar ou clicar no input/dropdown */
 .filter-group input[type="date"]:focus,
 .filter-group select:focus {
-    /* Altera a borda para azul de destaque */
-    border-color: var(--color-blue);
-    /* Aumenta a opacidade do fundo do campo */
-    background-color: rgba(255, 255, 255, 0.05);
-    /* Adiciona um anel de brilho azul sutil ao redor do campo focando ele */
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    border-color: var(--jt-red);
+    background-color: rgba(12, 8, 11, 0.88);
+    box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.22);
 }
 
 /* Ajuste estetico para os dropdowns no Windows Chrome */
 .filter-group select option {
-    /* Define fundo escuro solido para as opcoes do menu suspenso */
-    background-color: var(--bg-secondary);
-    /* Define texto claro para as opcoes */
+    background-color: #140B0F;
     color: var(--text-primary);
 }
 
 /* Secao inferior de botoes de acao de filtro */
 .filter-actions {
-    /* Margem de 30 pixels acima do bloco de botoes */
-    margin-top: 30px;
-    /* Alinha os botoes em coluna usando flexbox */
+    margin-top: 14px !important;
     display: flex;
-    /* Direciona em coluna */
     flex-direction: column;
-    /* Espacamento de 12 pixels entre os botoes */
-    gap: 12px;
+    gap: 8px !important;
 }
 
 /* Estilo Base de Botao */
 .btn {
-    /* Ocupa toda a largura util lateral */
     width: 100%;
-    /* Adiciona espacamento interno */
-    padding: 12px;
-    /* Remove bordas nativas de botao */
+    padding: 10px 12px;
     border: none;
-    /* Arredonda cantos do botao em 8 pixels */
-    border-radius: 8px;
-    /* Fonte oficial Outfit */
+    border-radius: 10px;
     font-family: var(--font-primary);
-    /* Negrito de destaque */
     font-weight: 600;
-    /* Tamanho de letra */
-    font-size: 14px;
-    /* Altera o cursor do mouse para maozinha indicando clique */
+    font-size: 13px;
     cursor: pointer;
-    /* Alinha icone e texto do botao usando flexbox */
     display: flex;
-    /* Centraliza verticalmente */
     align-items: center;
-    /* Centraliza horizontalmente */
     justify-content: center;
-    /* Espaco de 8 pixels entre icone e texto do botao */
     gap: 8px;
-    /* Aplica transicoes suaves para efeitos de mouse */
     transition: var(--transition-smooth);
 }
 
-/* Botao Primario - Gerar Relatorio PDF */
+/* Botao Primario - Acao Principal (mesmo estilo da tela de login) */
 .btn-primary {
-    /* Aplica gradiente degradê em tom azul brilhante no fundo do botao */
-    background: linear-gradient(135deg, var(--color-blue), #2563EB);
+    /* Aplica gradiente degradê vermelho J&T no fundo do botao */
+    background: linear-gradient(135deg, var(--jt-red) 0%, var(--jt-red-dark) 100%);
     /* Cor branca do texto */
     color: #FFF;
-    /* Adiciona sombra azul brilhante sob o botao */
-    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+    /* Adiciona sombra vermelha sob o botao */
+    box-shadow: 0 8px 22px rgba(230, 0, 18, 0.32);
 }
 
 /* Efeito de mouse sobre o botao primario */
@@ -296,9 +378,9 @@ body {
     /* Eleva ligeiramente o botao para cima em 2 pixels */
     transform: translateY(-2px);
     /* Aumenta a dispersao da sombra dando efeito de flutuacao */
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 10px 26px rgba(230, 0, 18, 0.44);
     /* Aumenta a luminosidade do gradiente de fundo */
-    filter: brightness(1.1);
+    filter: brightness(1.08);
 }
 
 /* Botao Secundario - Limpar Filtros */
@@ -321,18 +403,14 @@ body {
 
 /* Rodape da Barra Lateral */
 .sidebar-footer {
-    /* Espacamento interno */
-    padding: 16px 20px;
-    /* Traca linha superior fina separadora */
-    border-top: 1px solid var(--border-color);
-    /* Alinha os itens distribuindo os espacos entre eles */
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(8, 6, 9, 0.48);
     display: flex;
-    /* Distribui extremidades */
     justify-content: space-between;
-    /* Letra pequena discreta */
     font-size: 11px;
-    /* Cor cinza escura */
     color: var(--text-muted);
+    flex-shrink: 0;
 }
 
 /* Area de Conteudo Principal */
@@ -349,9 +427,8 @@ body {
     overflow-y: auto;
     /* Espacamento interno da area - reduzido para 24px para visual mais compacto */
     padding: 24px;
-    /* Aplica dois degradês radiais discretos nos cantos superior esquerdo e inferior direito para visual de profundidade */
-    background-image: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.03) 0px, transparent 50%),
-                      radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.03) 0px, transparent 50%);
+    /* Transparente para manter a continuidade do fundo J&T */
+    background: transparent;
 }
 
 /* Barra de Navegacao Superior */
@@ -396,10 +473,13 @@ body {
 
 /* Widget de Relogio Digital */
 .system-time {
-    /* Fundo escuro do widget */
-    background-color: var(--bg-secondary);
-    /* Borda fina divisória */
-    border: 1px solid var(--border-color);
+    /* Fundo glassmorphism fumê do widget */
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    /* Borda fina divisória com destaque J&T */
+    border: 1px solid rgba(230, 0, 18, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.35);
     /* Preenchimento interno lateral e vertical */
     padding: 8px 16px;
     /* Arredonda completamente os cantos em formato capsula */
@@ -420,8 +500,8 @@ body {
 
 /* Icone do Relogio */
 .system-time i {
-    /* Altera a cor do icone de relogio para azul eletrico */
-    color: var(--color-blue);
+    /* Altera a cor do icone de relogio para vermelho J&T */
+    color: var(--jt-red-light);
 }
 
 /* Secao de Metricas e Indicadores (KPIs) */
@@ -440,10 +520,13 @@ body {
 
 /* Estilo do Card KPI individual */
 .kpi-card {
-    /* Fundo escuro solido e leve */
-    background-color: var(--bg-card);
-    /* Traca borda fina transparente */
-    border: 1px solid var(--border-color);
+    /* Fundo escuro translucido estilo glassmorphism fumê harmônico com o fundo */
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    /* Traca borda fina sutil no tema J&T */
+    border: 1px solid rgba(230, 0, 18, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(230, 0, 18, 0.07);
     /* Arredonda cantos do cartao em 16 pixels */
     border-radius: 14px;
     /* Preenchimento interno do cartao */
@@ -464,6 +547,7 @@ body {
     transform: translateY(-2px);
     /* Altera a cor da borda do card para indicar interacao ativa */
     border-color: var(--border-hover);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 28px rgba(230, 0, 18, 0.14);
 }
 
 /* Container do Icone do Card */
@@ -601,10 +685,13 @@ body {
 
 /* Painel de Grafico individual */
 .chart-card {
-    /* Fundo escuro solido e leve */
-    background-color: var(--bg-card);
-    /* Borda fina semitransparente */
-    border: 1px solid var(--border-color);
+    /* Fundo escuro translucido estilo glassmorphism fumê */
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    /* Borda fina no tema J&T */
+    border: 1px solid rgba(230, 0, 18, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(230, 0, 18, 0.07);
     /* Cantos arredondados em 14 pixels */
     border-radius: 14px;
     /* Espacamento interno */
@@ -617,6 +704,7 @@ body {
 .chart-card:hover {
     /* Destaca a borda ao passar o mouse */
     border-color: var(--border-hover);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 28px rgba(230, 0, 18, 0.14);
 }
 
 /* Cabecalho interno do painel do grafico */
@@ -665,14 +753,15 @@ canvas {
 
 /* Secao da Tabela de Dados Detalhados */
 .table-section {
-    /* Fundo escuro com transparencia */
-    background-color: var(--bg-card);
+    /* Fundo escuro com transparencia glassmorphism fumê */
+    background: var(--bg-card);
     /* Efeito glassmorphism blur */
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(20px);
     /* Suporte Safari */
-    -webkit-backdrop-filter: blur(12px);
-    /* Borda fina semitransparente */
-    border: 1px solid var(--border-color);
+    -webkit-backdrop-filter: blur(20px);
+    /* Borda fina no tema J&T */
+    border: 1px solid rgba(230, 0, 18, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(230, 0, 18, 0.07);
     /* Cantos arredondados em 16 pixels */
     border-radius: 16px;
     /* Espacamento interno */
@@ -749,10 +838,11 @@ canvas {
 
 /* Efeito de clique e foco no campo de pesquisa */
 .table-search input:focus {
-    /* Altera borda para azul brilhante */
-    border-color: var(--color-blue);
+    /* Altera borda para vermelho J&T */
+    border-color: var(--jt-red);
     /* Aumenta opacidade do fundo do campo */
     background-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.18);
 }
 
 /* Wrapper de rolagem da tabela */
@@ -881,8 +971,8 @@ canvas {
 
 /* Linha de Consolidação / Totalizador no Rodapé da Tabela */
 .data-table tfoot {
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
-    border-top: 2px solid rgba(59, 130, 246, 0.45);
+    background: linear-gradient(180deg, rgba(30, 11, 17, 0.88) 0%, rgba(14, 9, 12, 0.94) 100%);
+    border-top: 2px solid rgba(230, 0, 18, 0.45);
     box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25);
 }
 
@@ -898,7 +988,7 @@ canvas {
     text-transform: uppercase;
     letter-spacing: 0.6px;
     font-weight: 800;
-    color: #93C5FD;
+    color: var(--jt-red-soft);
 }
 
 /* Subtítulo e Chip de ID de Viagem / Manifesto / Tarefa */
@@ -911,9 +1001,9 @@ canvas {
     font-size: 10.5px;
     font-weight: 600;
     letter-spacing: 0.4px;
-    color: #93C5FD;
-    background: rgba(59, 130, 246, 0.12);
-    border: 1px solid rgba(59, 130, 246, 0.28);
+    color: #FCA5A5;
+    background: rgba(230, 0, 18, 0.14);
+    border: 1px solid rgba(230, 0, 18, 0.32);
     cursor: pointer;
     transition: var(--transition-smooth);
     user-select: none;
@@ -922,11 +1012,11 @@ canvas {
 }
 
 .trip-id-chip:hover {
-    background: rgba(59, 130, 246, 0.25);
-    border-color: rgba(96, 165, 250, 0.6);
+    background: rgba(230, 0, 18, 0.28);
+    border-color: rgba(248, 113, 113, 0.6);
     color: #FFFFFF;
     transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 2px 8px rgba(230, 0, 18, 0.32);
 }
 
 .trip-id-chip:active {
@@ -943,10 +1033,10 @@ canvas {
     position: fixed;
     bottom: 24px;
     right: 24px;
-    background: rgba(17, 24, 39, 0.95);
+    background: rgba(18, 10, 14, 0.94);
     color: #FFFFFF;
-    border: 1px solid rgba(59, 130, 246, 0.5);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(59, 130, 246, 0.3);
+    border: 1px solid rgba(230, 0, 18, 0.5);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55), 0 0 18px rgba(230, 0, 18, 0.28);
     backdrop-filter: blur(10px);
     padding: 10px 18px;
     border-radius: 8px;
@@ -1024,10 +1114,10 @@ canvas {
 
 /* Mouse sobre o botao de paginacao (se nao estiver desabilitado) */
 .pagination-btn:hover:not(:disabled) {
-    /* Preenche o fundo com azul brilhante de destaque */
-    background-color: var(--color-blue);
-    /* Altera a borda para a cor azul brilhante */
-    border-color: var(--color-blue);
+    /* Preenche o fundo com vermelho J&T de destaque */
+    background-color: var(--jt-red);
+    /* Altera a borda para a cor vermelha J&T */
+    border-color: var(--jt-red);
 }
 
 /* Botao de paginacao desabilitado (ex: anterior na pagina 1) */
@@ -1046,10 +1136,14 @@ canvas {
     color: var(--text-primary);
 }
 
-/* Classe utilitaria para adicionar sombra glassmorphism mais densa */
+/* Classe utilitaria para adicionar vidro e sombra glassmorphism no tema J&T */
 .glass {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(230, 0, 18, 0.22);
     /* Projeta sombra escura difusa ao redor do painel */
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(230, 0, 18, 0.07);
 }
 
 /* Container de Título da Navbar (alinhamento com toggle no mobile) */
@@ -1073,7 +1167,7 @@ canvas {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(15, 19, 30, 0.7);
+    background-color: rgba(8, 5, 7, 0.76);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 999;
@@ -1106,9 +1200,11 @@ canvas {
     .sidebar {
         position: fixed;
         top: 0;
-        left: -270px; /* Escondido fora da tela */
+        left: -280px; /* Escondido fora da tela */
         width: 270px;
         height: 100vh;
+        margin: 0;
+        border-radius: 0 20px 20px 0;
         z-index: 1000;
         transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         box-shadow: none;
@@ -1139,7 +1235,7 @@ canvas {
     
     .mobile-toggle-btn:hover {
         background-color: rgba(255, 255, 255, 0.08);
-        border-color: var(--color-blue);
+        border-color: var(--jt-red);
     }
     
     .mobile-close-btn {
@@ -1236,15 +1332,15 @@ canvas {
 @keyframes pulse {
     0% {
         /* Inicia com anel de brilho zerado nas pontas do botao */
-        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6);
+        box-shadow: 0 0 0 0 rgba(230, 0, 18, 0.6);
     }
     70% {
         /* Dispersa o anel de brilho expandindo ate 10 pixels e sumindo */
-        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+        box-shadow: 0 0 0 10px rgba(230, 0, 18, 0);
     }
     100% {
         /* Reseta para reiniciar o loop continuo */
-        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+        box-shadow: 0 0 0 0 rgba(230, 0, 18, 0);
     }
 }
 
@@ -1265,45 +1361,50 @@ canvas {
 .sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border-color);
+    gap: 3px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
 }
 
 .nav-item {
     background: none;
     border: 1px solid transparent;
-    border-radius: 8px;
-    color: var(--text-secondary);
+    border-radius: 10px;
+    color: #9CA3AF;
     font-family: var(--font-primary);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    padding: 10px 14px;
+    padding: 8px 11px;
     text-align: left;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     transition: var(--transition-smooth);
     width: 100%;
 }
 
 .nav-item:hover {
-    background-color: rgba(255, 255, 255, 0.03);
-    color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #F3F4F6;
 }
 
 .nav-item.active {
-    background-color: rgba(59, 130, 246, 0.1);
-    border-color: rgba(59, 130, 246, 0.2);
-    color: var(--color-blue);
+    background: linear-gradient(135deg, rgba(230, 0, 18, 0.24) 0%, rgba(185, 28, 28, 0.12) 100%);
+    border-color: rgba(230, 0, 18, 0.45);
+    color: #FFFFFF;
     font-weight: 600;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.1);
+    box-shadow: inset 3px 0 0 #E60012, 0 4px 14px rgba(230, 0, 18, 0.18);
+}
+
+.nav-item.active i {
+    color: #FF4D5A;
 }
 
 .nav-item i {
-    font-size: 16px;
-    width: 20px;
+    font-size: 14px;
+    width: 18px;
     text-align: center;
 }
 
@@ -1328,13 +1429,13 @@ canvas {
 
 .multiselect-trigger {
     width: 100%;
-    background-color: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 10px 14px;
-    color: var(--text-primary);
+    background-color: rgba(10, 7, 10, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #FFFFFF;
     font-family: var(--font-primary);
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
@@ -1344,9 +1445,9 @@ canvas {
 }
 
 .multiselect-trigger:focus {
-    border-color: var(--color-blue);
+    border-color: var(--jt-red);
     background-color: rgba(255, 255, 255, 0.05);
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.2);
 }
 
 .multiselect-trigger span {
@@ -1361,8 +1462,8 @@ canvas {
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
+    background-color: #140B0F;
+    border: 1px solid rgba(230, 0, 18, 0.3);
     border-radius: 8px;
     margin-top: 4px;
     max-height: 250px;
@@ -1402,7 +1503,7 @@ canvas {
 
 .multiselect-dropdown input[type="checkbox"] {
     cursor: pointer;
-    accent-color: var(--color-blue);
+    accent-color: var(--jt-red);
     width: 15px;
     height: 15px;
 }
@@ -1470,7 +1571,7 @@ canvas {
     content: "•";
     position: absolute;
     left: 8px;
-    color: var(--color-blue);
+    color: var(--jt-red);
     font-weight: bold;
     font-size: 18px;
     top: -2px;
@@ -1521,7 +1622,7 @@ canvas {
 
 /* Estilos para o botão de copiar resumo */
 .btn-copy {
-    background: #3B82F6;
+    background: linear-gradient(135deg, var(--jt-red) 0%, var(--jt-red-dark) 100%);
     color: white;
     border: none;
     padding: 6px 12px;
@@ -1532,11 +1633,12 @@ canvas {
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 4px 12px rgba(230, 0, 18, 0.25);
+    transition: filter 0.2s, transform 0.1s;
 }
 
 .btn-copy:hover {
-    background: #2563EB;
+    filter: brightness(1.1);
 }
 
 .btn-copy:active {
@@ -1555,8 +1657,8 @@ canvas {
 }
 
 .dropzone:hover {
-    border-color: #3B82F6 !important;
-    background: rgba(59, 130, 246, 0.05) !important;
+    border-color: var(--jt-red) !important;
+    background: rgba(230, 0, 18, 0.08) !important;
 }
 
 .dropzone:hover span {

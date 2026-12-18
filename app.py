@@ -4,6 +4,7 @@ import hmac
 import hashlib
 import json
 import time
+import threading
 import socket
 import subprocess
 from collections import Counter
@@ -5168,6 +5169,21 @@ def get_recebimento_data():
 VOLUMETRIA_JSON_FILE = "volumetria_data.json"
 VOLUMETRIA_EXCEL_FILE = "volumetria.xlsx"
 
+_volumetria_sync_lock = threading.Lock()
+_volumetria_sync_version = int(time.time() * 1000)
+_volumetria_last_updated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+def _get_volumetria_sync_state():
+    with _volumetria_sync_lock:
+        return _volumetria_sync_version, _volumetria_last_updated_at
+
+def _bump_volumetria_sync_version(updated_at_str=None):
+    global _volumetria_sync_version, _volumetria_last_updated_at
+    with _volumetria_sync_lock:
+        _volumetria_sync_version += 1
+        _volumetria_last_updated_at = updated_at_str or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        return _volumetria_sync_version, _volumetria_last_updated_at
+
 def _load_volumetria_data_internal():
     # 1. Tenta carregar do arquivo JSON estruturado (onde estão as edições salvas)
     if os.path.exists(VOLUMETRIA_JSON_FILE):
@@ -5495,7 +5511,8 @@ def save_carregamento_endpoint():
         except Exception:
             pass
         updated = db.get_volumetria_carregamento()
-        return jsonify({"success": True, "carregamento": updated})
+        sync_ver, _ = _bump_volumetria_sync_version()
+        return jsonify({"success": True, "carregamento": updated, "sync_version": sync_ver})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -5508,15 +5525,27 @@ def delete_carregamento_endpoint():
             return jsonify({"success": False, "error": "ID não informado."}), 400
         db.delete_volumetria_carregamento_item(item_id)
         updated = db.get_volumetria_carregamento()
-        return jsonify({"success": True, "carregamento": updated})
+        sync_ver, _ = _bump_volumetria_sync_version()
+        return jsonify({"success": True, "carregamento": updated, "sync_version": sync_ver})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
+@app.route('/api/volumetria/version')
+def get_volumetria_version():
+    sync_ver, last_upd = _get_volumetria_sync_state()
+    return jsonify({
+        "success": True,
+        "version": sync_ver,
+        "updated_at": last_upd
+    })
+
 @app.route('/api/volumetria/data')
 def get_volumetria_data():
+    sync_ver, _ = _get_volumetria_sync_state()
     try:
         data = db.get_volumetria_data()
         if data and len(data.get("records", [])) > 0:
+            data["sync_version"] = sync_ver
             return jsonify(data)
     except Exception as err:
         print("Erro ao carregar volumetria do banco:", err)
@@ -5526,6 +5555,8 @@ def get_volumetria_data():
             db.save_volumetria_data(data)
         except Exception:
             pass
+    if isinstance(data, dict):
+        data["sync_version"] = sync_ver
     return jsonify(data)
 
 @app.route('/api/volumetria/upload', methods=['POST'])
@@ -5588,11 +5619,15 @@ def upload_volumetria_file():
             processed = db.get_volumetria_data()
             if not processed:
                 processed = parsed
+            sync_ver, _ = _bump_volumetria_sync_version(processed.get("updated_at") if isinstance(processed, dict) else None)
+            if isinstance(processed, dict):
+                processed["sync_version"] = sync_ver
 
             total_rec = len(parsed.get('records', []))
             return jsonify({
                 "success": True, 
                 "data": processed, 
+                "sync_version": sync_ver,
                 "message": f"Planilha importada com sucesso! {total_rec} carros de transferência filtrados (SP BRE, SP RBP, IBG, DC EXT-SP)."
             })
         else:
@@ -5639,7 +5674,10 @@ def save_volumetria_data():
         processed = db.get_volumetria_data()
         if not processed:
             processed = payload
-        return jsonify({"success": True, "data": processed})
+        sync_ver, _ = _bump_volumetria_sync_version(payload["updated_at"])
+        if isinstance(processed, dict):
+            processed["sync_version"] = sync_ver
+        return jsonify({"success": True, "data": processed, "sync_version": sync_ver})
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -5668,7 +5706,10 @@ def delete_volumetria_truck():
                 print("Erro ao atualizar JSON após exclusão:", ex)
                 
         processed = db.get_volumetria_data()
-        return jsonify({"success": True, "data": processed, "message": f"Viagem {id_transporte} excluída com sucesso."})
+        sync_ver, _ = _bump_volumetria_sync_version()
+        if isinstance(processed, dict):
+            processed["sync_version"] = sync_ver
+        return jsonify({"success": True, "data": processed, "sync_version": sync_ver, "message": f"Viagem {id_transporte} excluída com sucesso."})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -6437,6 +6478,7 @@ def save_ranking_data():
                 db.save_volumetria_data(vol_data)
                 with open(VOLUMETRIA_JSON_FILE, "w", encoding="utf-8") as f:
                     json.dump(vol_data, f, ensure_ascii=False, indent=2)
+                _bump_volumetria_sync_version()
         except Exception as sync_ex:
             print("Erro ao sincronizar volumetria a partir do ranking:", sync_ex)
 
@@ -6514,6 +6556,14 @@ def root_style_css():
             except Exception:
                 pass
     return send_from_directory(app.root_path, 'style.css', mimetype='text/css')
+
+@app.route('/jt-coelho.png')
+@app.route('/static/jt-coelho.png')
+def serve_jt_coelho_png():
+    static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
+    if os.path.exists(os.path.join(static_dir, 'jt-coelho.png')):
+        return send_from_directory(static_dir, 'jt-coelho.png', mimetype='image/png')
+    return send_from_directory(os.path.join(app.root_path, 'static'), 'jt-coelho.png', mimetype='image/png')
 
 # ==============================================================================
 # APIS DO CONTROLE DE PDAs E REPORT DE INÍCIO (PERSISTÊNCIA 100% NO BANCO)

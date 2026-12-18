@@ -579,15 +579,15 @@ function initDashboardApp() {
         
         ['dragenter', 'dragover'].forEach(eventName => {
             elVolumetriaDropzone.addEventListener(eventName, () => {
-                elVolumetriaDropzone.style.borderColor = "#3B82F6";
-                elVolumetriaDropzone.style.background = "rgba(59, 130, 246, 0.15)";
+                elVolumetriaDropzone.style.borderColor = "#E60012";
+                elVolumetriaDropzone.style.background = "rgba(230, 0, 18, 0.16)";
             }, false);
         });
         
         ['dragleave', 'drop'].forEach(eventName => {
             elVolumetriaDropzone.addEventListener(eventName, () => {
-                elVolumetriaDropzone.style.borderColor = "rgba(59, 130, 246, 0.4)";
-                elVolumetriaDropzone.style.background = "rgba(59, 130, 246, 0.05)";
+                elVolumetriaDropzone.style.borderColor = "rgba(230, 0, 18, 0.45)";
+                elVolumetriaDropzone.style.background = "rgba(230, 0, 18, 0.06)";
             }, false);
         });
         
@@ -767,14 +767,14 @@ function initDashboardApp() {
         });
         ['dragenter', 'dragover'].forEach(eventName => {
             elRankingDropzone.addEventListener(eventName, () => {
-                elRankingDropzone.style.borderColor = "#3B82F6";
-                elRankingDropzone.style.background = "rgba(59, 130, 246, 0.15)";
+                elRankingDropzone.style.borderColor = "#E60012";
+                elRankingDropzone.style.background = "rgba(230, 0, 18, 0.16)";
             }, false);
         });
         ['dragleave', 'drop'].forEach(eventName => {
             elRankingDropzone.addEventListener(eventName, () => {
-                elRankingDropzone.style.borderColor = "rgba(59, 130, 246, 0.4)";
-                elRankingDropzone.style.background = "rgba(59, 130, 246, 0.05)";
+                elRankingDropzone.style.borderColor = "rgba(230, 0, 18, 0.45)";
+                elRankingDropzone.style.background = "rgba(230, 0, 18, 0.06)";
             }, false);
         });
         elRankingDropzone.addEventListener('drop', e => {
@@ -1173,8 +1173,8 @@ function renderCharts(evolutionData = []) {
             backgroundColor: colorsStatus,
             // Espessura da borda divisoria de 1 pixel
             borderWidth: 1,
-            // Cor escura da borda combinando com a cor do card
-            borderColor: '#0F131E'
+            // Cor escura da borda combinando com o vidro fumê do card
+            borderColor: '#160B10'
         }]
     }, {
         // Opcoes adicionais especificas: move as legendas para a direita
@@ -1478,7 +1478,12 @@ function switchTab(tab) {
     } else if (tab === "volumetria") {
         document.querySelector(".nav-title h1").textContent = "Controle de Volumetria Diária";
         document.querySelector(".nav-title p").textContent = "Acompanhamento diário de pedidos do sistema, bipagem no piso e volumetria por viagem";
-        if (shouldReloadTab(tab)) loadVolumetriaData();
+        if (shouldReloadTab(tab)) {
+            loadVolumetriaData();
+        } else {
+            checkVolumetriaRemoteSync(true);
+        }
+        startVolumetriaLiveSync();
     } else if (tab === "ranking") {
         document.querySelector(".nav-title h1").textContent = "Ranking & Produtividade";
         document.querySelector(".nav-title p").textContent = "Classificação de operadores, bipes por setor e evolução de produtividade hora a hora";
@@ -1758,7 +1763,7 @@ function renderSemMovCharts() {
     const agingLabels = Object.keys(agingCounts);
     const agingValues = Object.values(agingCounts);
     
-    const colorsList = ['#EF4444', '#F59E0B', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899', '#6B7280', '#111827'];
+    const colorsList = ['#EF4444', '#F59E0B', '#3B82F6', '#10B981', '#8B5CF6', '#EC4899', '#6B7280', '#9F1239'];
     const agingColors = agingLabels.map((_, i) => colorsList[i % colorsList.length]);
     
     if (chartSemMovAgingDist) chartSemMovAgingDist.destroy();
@@ -1768,7 +1773,7 @@ function renderSemMovCharts() {
             data: agingValues,
             backgroundColor: agingColors,
             borderWidth: 1,
-            borderColor: '#0F131E'
+            borderColor: '#160B10'
         }]
     }, {
         plugins: {
@@ -2040,7 +2045,7 @@ function renderAvariaCharts(avariaEvolutionData = []) {
             data: statusValues,
             backgroundColor: statusColors,
             borderWidth: 1,
-            borderColor: '#0F131E'
+            borderColor: '#160B10'
         }]
     }, {
         plugins: {
@@ -3083,7 +3088,7 @@ async function loadProducaoData() {
                             }
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(17, 24, 39, 0.95)',
+                            backgroundColor: 'rgba(18, 10, 14, 0.94)',
                             titleFont: { family: 'Outfit', size: 13, weight: 'bold' },
                             bodyFont: { family: 'Outfit', size: 12 },
                             borderColor: 'rgba(255, 255, 255, 0.1)',
@@ -3167,8 +3172,8 @@ function uploadProducaoFile(file, type) {
     
     // Mostra status carregando
     statusMsg.style.display = "block";
-    statusMsg.style.background = "rgba(59, 130, 246, 0.15)";
-    statusMsg.style.color = "#60A5FA";
+    statusMsg.style.background = "rgba(230, 0, 18, 0.15)";
+    statusMsg.style.color = "#FCA5A5";
     statusMsg.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px;"></i> Enviando...`;
     
     const formData = new FormData();
@@ -3180,7 +3185,7 @@ function uploadProducaoFile(file, type) {
     if (progressContainer && progressBar) {
         progressContainer.style.display = "block";
         progressBar.style.width = "0%";
-        progressBar.style.background = "#3B82F6"; // Azul durante envio
+        progressBar.style.background = "linear-gradient(90deg, #E60012, #F87171)"; // Vermelho J&T durante envio
     }
     
     const xhr = new XMLHttpRequest();
@@ -3543,7 +3548,7 @@ function renderVolumeExpDashboard() {
                     <tr>
                         <td colspan="2" class="total-label">
                             <span style="display: flex; align-items: center; gap: 8px;">
-                                <i class="fa-solid fa-calculator" style="color: var(--color-blue); font-size: 13px;"></i>
+                                <i class="fa-solid fa-calculator" style="color: var(--jt-red-light); font-size: 13px;"></i>
                                 TOTAL DO CICLO (${filtered.length} ${filtered.length === 1 ? 'fluxo' : 'fluxos'})
                             </span>
                         </td>
@@ -3937,9 +3942,122 @@ async function renderRecebimentoDashboard() {
 // FUNÇÕES DA VISÃO VOLUMETRIA DIÁRIA
 // ====================================================
 
-// Variáveis de controle de debounce e status de salvamento para Volumetria
+// Variáveis de controle de debounce, status de salvamento e sincronização em tempo real para Volumetria
 let volumetriaSaveTimeout = null;
 let volumetriaStatusHideTimeout = null;
+let volumetriaIsSaving = false;
+let carregamentoIsSaving = false;
+let lastKnownVolumetriaVersion = null;
+let volumetriaLiveSyncTimer = null;
+let volumetriaSyncPending = false;
+let volumetriaSyncInFlight = false;
+
+function setVolumetriaLiveBadge(text, highlight = false) {
+    const badge = document.getElementById("volumetria-live-sync-badge");
+    if (!badge) return;
+    if (highlight) {
+        badge.style.background = "rgba(16, 185, 129, 0.25)";
+        badge.style.borderColor = "rgba(16, 185, 129, 0.65)";
+        badge.innerHTML = `<span style="width: 7px; height: 7px; border-radius: 50%; background: #34D399; box-shadow: 0 0 10px #34D399; display: inline-block;"></span> ${text}`;
+        setTimeout(() => {
+            badge.style.background = "rgba(16, 185, 129, 0.12)";
+            badge.style.borderColor = "rgba(16, 185, 129, 0.28)";
+            badge.innerHTML = `<span style="width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981; display: inline-block;"></span> Sincronização ao vivo`;
+        }, 2200);
+    }
+}
+
+function isVolumetriaUserEditing() {
+    if (volumetriaIsSaving || carregamentoIsSaving || volumetriaSaveTimeout !== null || carregamentoSaveTimeout !== null) {
+        return true;
+    }
+    const active = document.activeElement;
+    if (!active) return false;
+    const tag = (active.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        if (active.closest("#table-volumetria") || active.closest("#table-carregamento")) {
+            return true;
+        }
+    }
+    return false;
+}
+
+async function fetchAndApplyRemoteVolumetria() {
+    if (volumetriaSyncInFlight) return;
+    volumetriaSyncInFlight = true;
+    try {
+        const resp = await fetch(`${API_BASE}/api/volumetria/data?_=${Date.now()}`);
+        if (!resp.ok) return;
+        const freshData = await resp.json();
+        if (!freshData) return;
+
+        // Se o usuário começou a editar durante o fetch, adia aplicação até concluir/sair do campo
+        if (isVolumetriaUserEditing()) {
+            volumetriaSyncPending = true;
+            return;
+        }
+
+        volumetriaData = freshData;
+        if (freshData.sync_version !== undefined && freshData.sync_version !== null) {
+            lastKnownVolumetriaVersion = freshData.sync_version;
+        }
+        volumetriaSyncPending = false;
+        populateVolumetriaFilters();
+        filterAndRenderVolumetria();
+        setVolumetriaLiveBadge("Atualizado agora", true);
+    } catch (err) {
+        console.warn("Aviso ao sincronizar volumetria em tempo real:", err);
+    } finally {
+        volumetriaSyncInFlight = false;
+    }
+}
+
+async function checkVolumetriaRemoteSync(forceIfChanged = false) {
+    const panelVol = document.getElementById("panel-volumetria");
+    if (!panelVol) return;
+    const isVisible = panelVol.style.display !== "none" && !document.hidden;
+    if (!isVisible && !forceIfChanged) return;
+
+    if (isVolumetriaUserEditing()) {
+        return;
+    }
+
+    if (volumetriaSyncPending) {
+        await fetchAndApplyRemoteVolumetria();
+        return;
+    }
+
+    try {
+        const resp = await fetch(`${API_BASE}/api/volumetria/version?_=${Date.now()}`);
+        if (!resp.ok) return;
+        const vData = await resp.json();
+        if (vData && vData.version !== undefined && vData.version !== null) {
+            if (lastKnownVolumetriaVersion === null) {
+                lastKnownVolumetriaVersion = vData.version;
+                return;
+            }
+            if (String(vData.version) !== String(lastKnownVolumetriaVersion)) {
+                await fetchAndApplyRemoteVolumetria();
+            }
+        }
+    } catch (err) {
+        // Silencioso para não poluir console em oscilações rápidas de rede
+    }
+}
+
+function startVolumetriaLiveSync() {
+    if (volumetriaLiveSyncTimer) return;
+    volumetriaLiveSyncTimer = setInterval(() => {
+        checkVolumetriaRemoteSync(false);
+    }, 2500);
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) checkVolumetriaRemoteSync(true);
+    });
+    window.addEventListener("focus", () => {
+        checkVolumetriaRemoteSync(true);
+    });
+}
 
 function showVolumetriaSaveStatus(state) {
     const el = document.getElementById("volumetria-save-status");
@@ -3983,6 +4101,7 @@ function showVolumetriaSaveStatus(state) {
 // Salva alterações de volumetria no backend (SQLite + JSON)
 async function saveVolumetriaChanges() {
     if (!volumetriaData) return;
+    volumetriaIsSaving = true;
     showVolumetriaSaveStatus("saving");
     try {
         const resp = await fetch(`${API_BASE}/api/volumetria/save`, {
@@ -3993,6 +4112,9 @@ async function saveVolumetriaChanges() {
         if (resp.ok) {
             const resJson = await resp.json();
             if (resJson.success) {
+                if (resJson.sync_version !== undefined && resJson.sync_version !== null) {
+                    lastKnownVolumetriaVersion = resJson.sync_version;
+                }
                 if (resJson.data && resJson.data.updated_at) {
                     volumetriaData.updated_at = resJson.data.updated_at;
                     const elLastUpdate = document.getElementById("volumetria-last-update");
@@ -4009,6 +4131,9 @@ async function saveVolumetriaChanges() {
     } catch (err) {
         console.error("Erro ao salvar dados de volumetria:", err);
         showVolumetriaSaveStatus("error");
+    } finally {
+        volumetriaIsSaving = false;
+        volumetriaSaveTimeout = null;
     }
 }
 
@@ -4016,6 +4141,7 @@ function debouncedSaveVolumetria(delay = 400) {
     if (volumetriaSaveTimeout) clearTimeout(volumetriaSaveTimeout);
     showVolumetriaSaveStatus("saving");
     volumetriaSaveTimeout = setTimeout(() => {
+        volumetriaSaveTimeout = null;
         saveVolumetriaChanges();
     }, delay);
 }
@@ -4025,16 +4151,21 @@ async function loadVolumetriaData() {
     try {
         const tbody = document.getElementById("table-volumetria-body");
         if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando dados de volumetria...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando dados de volumetria...</td></tr>`;
         }
         
         const response = await fetch(`${API_BASE}/api/volumetria/data?_=${Date.now()}`);
         if (!response.ok) throw new Error("Erro na requisição da API de volumetria.");
         
         volumetriaData = await response.json();
+        if (volumetriaData && volumetriaData.sync_version !== undefined && volumetriaData.sync_version !== null) {
+            lastKnownVolumetriaVersion = volumetriaData.sync_version;
+        }
+        volumetriaSyncPending = false;
         
         populateVolumetriaFilters();
         filterAndRenderVolumetria();
+        startVolumetriaLiveSync();
     } catch (err) {
         console.error("Erro ao carregar dados de volumetria:", err);
         const tbody = document.getElementById("table-volumetria-body");
@@ -4249,17 +4380,44 @@ function renderVolumetriaTable(records, sumPrevisto, sumBipados) {
     }
     
     records.forEach(row => {
-        // Formata badge de status de viagem
-        let badgeViagemClass = "volumetria-badge-transito";
-        let iconViagem = "fa-truck-fast";
-        const svLower = (row.status_viagem || "").toLowerCase();
-        if (svLower.includes("concluído") || svLower.includes("concluido") || svLower.includes("完成")) {
-            badgeViagemClass = "volumetria-badge-concluido";
-            iconViagem = "fa-circle-check";
-        } else if (svLower.includes("programado") || svLower.includes("调度")) {
-            badgeViagemClass = "volumetria-badge-programado";
-            iconViagem = "fa-clock";
+        function getStatusViagemStyle(sv) {
+            const s = (sv || "").toLowerCase();
+            if (s.includes("conclu") || s.includes("完成")) {
+                return 'background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+            } else if (s.includes("programa") || s.includes("调度")) {
+                return 'background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+            } else if (s.includes("planej")) {
+                return 'background: rgba(168, 85, 247, 0.18); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.4); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+            } else if (s.includes("cancel")) {
+                return 'background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+            }
+            // Em Trânsito (padrão)
+            return 'background: rgba(59, 130, 246, 0.16); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.35); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
         }
+
+        const curSv = (row.status_viagem || "Em Trânsito: 在途中").trim();
+        const svPresetOptions = [
+            "Em Trânsito: 在途中",
+            "Concluído: 已完成",
+            "Programado: 已调度",
+            "Planejado"
+        ];
+        const svOptionsHtml = svPresetOptions.map(opt => {
+            const safeOpt = opt.replace(/"/g, '&quot;');
+            const isSel = curSv === opt ||
+                (opt.startsWith("Em Trânsito") && (curSv.toLowerCase().includes("trânsito") || curSv.toLowerCase().includes("transito") || curSv.includes("在途"))) ||
+                (opt.startsWith("Concluído") && (curSv.toLowerCase().includes("conclu") || curSv.includes("完成"))) ||
+                (opt.startsWith("Programado") && (curSv.toLowerCase().includes("programa") || curSv.includes("调度"))) ||
+                (opt === "Planejado" && curSv.toLowerCase().includes("planej"));
+            return `<option value="${safeOpt}" ${isSel ? 'selected' : ''}>${safeOpt}</option>`;
+        }).join("") + (!svPresetOptions.some(opt =>
+            curSv === opt ||
+            (opt.startsWith("Em Trânsito") && (curSv.toLowerCase().includes("trânsito") || curSv.toLowerCase().includes("transito") || curSv.includes("在途"))) ||
+            (opt.startsWith("Concluído") && (curSv.toLowerCase().includes("conclu") || curSv.includes("完成"))) ||
+            (opt.startsWith("Programado") && (curSv.toLowerCase().includes("programa") || curSv.includes("调度"))) ||
+            (opt === "Planejado" && curSv.toLowerCase().includes("planej"))
+        ) && curSv && curSv !== "-" ? `<option value="${curSv.replace(/"/g, '&quot;')}" selected>${curSv}</option>` : "");
+        const svBadgeStyle = getStatusViagemStyle(curSv);
         
         function getStatusSelectStyle(st) {
             const s = (st || "").toUpperCase().trim();
@@ -4286,7 +4444,11 @@ function renderVolumetriaTable(records, sumPrevisto, sumBipados) {
         const tr = document.createElement("tr");
         tr.innerHTML = `
             <td><strong style="color: #60A5FA; letter-spacing: 0.3px; font-size: 11px;">${row.id_transporte || "-"}</strong></td>
-            <td><span class="${badgeViagemClass}"><i class="fa-solid ${iconViagem}"></i> ${row.status_viagem || "-"}</span></td>
+            <td>
+                <select class="volumetria-status-viagem-select" data-id="${row.id_transporte || ''}" data-field="status_viagem" style="${svBadgeStyle}" title="Clique para alterar o Status da Viagem">
+                    ${svOptionsHtml}
+                </select>
+            </td>
             <td>
                 <input type="text" class="volumetria-cell-input volumetria-pdd-input" data-id="${row.id_transporte || ''}" data-field="pdd_saida" value="${row.pdd_saida ? String(row.pdd_saida).replace(/"/g, '&quot;') : ''}" placeholder="PDD Saída..." title="Clique para editar o PDD ou complementar o nome">
             </td>
@@ -4342,11 +4504,15 @@ function renderVolumetriaTable(records, sumPrevisto, sumBipados) {
                     filterAndRenderVolumetria();
                     await saveVolumetriaChanges();
                     try {
-                        await fetch(`${API_BASE}/api/volumetria/delete`, {
+                        const delResp = await fetch(`${API_BASE}/api/volumetria/delete`, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ id_transporte: trId })
                         });
+                        if (delResp.ok) {
+                            const delJson = await delResp.json();
+                            if (delJson && delJson.sync_version !== undefined) lastKnownVolumetriaVersion = delJson.sync_version;
+                        }
                     } catch(err){}
                 }
             }
@@ -4429,7 +4595,54 @@ function renderVolumetriaTable(records, sumPrevisto, sumBipados) {
 
         input.addEventListener("input", (e) => updateRowFromInput(e, false));
         input.addEventListener("change", (e) => updateRowFromInput(e, true));
-        input.addEventListener("blur", (e) => updateRowFromInput(e, true));
+        input.addEventListener("blur", (e) => {
+            updateRowFromInput(e, true);
+            if (volumetriaSyncPending) {
+                setTimeout(() => {
+                    if (!isVolumetriaUserEditing() && volumetriaSyncPending) {
+                        fetchAndApplyRemoteVolumetria();
+                    }
+                }, 250);
+            }
+        });
+    });
+
+    // Adiciona listener para dropdown editável de Status da Viagem
+    tbody.querySelectorAll(".volumetria-status-viagem-select").forEach(select => {
+        select.addEventListener("change", async (e) => {
+            const trId = e.target.getAttribute("data-id");
+            const newStatusViagem = e.target.value;
+
+            function getStyleForStatusViagem(sv) {
+                const s = (sv || "").toLowerCase();
+                if (s.includes("conclu") || s.includes("完成")) {
+                    return 'background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+                } else if (s.includes("programa") || s.includes("调度")) {
+                    return 'background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+                } else if (s.includes("planej")) {
+                    return 'background: rgba(168, 85, 247, 0.18); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.4); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+                } else if (s.includes("cancel")) {
+                    return 'background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+                }
+                return 'background: rgba(59, 130, 246, 0.16); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.35); font-weight: 600; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; outline: none; cursor: pointer;';
+            }
+            e.target.style.cssText = getStyleForStatusViagem(newStatusViagem);
+
+            if (volumetriaData && volumetriaData.records) {
+                const targetRow = volumetriaData.records.find(r => r.id_transporte === trId);
+                if (targetRow) {
+                    targetRow.status_viagem = newStatusViagem;
+                    populateVolumetriaFilters();
+                    const recs = volumetriaFilteredRecords || volumetriaData.records;
+                    const curBip = recs.reduce((acc, r) => acc + (Number(r.bipado) || 0), 0);
+                    const curColetas = (volumetriaData.coletas !== undefined && volumetriaData.coletas !== null) ? Number(volumetriaData.coletas) : (volumetriaData.kpis?.coletas || 0);
+                    renderVolumetriaCharts(recs, curBip, curColetas);
+                    if (volumetriaSaveTimeout) clearTimeout(volumetriaSaveTimeout);
+                    await saveVolumetriaChanges();
+                }
+            }
+            e.target.blur();
+        });
     });
 
     // Adiciona listener para dropdown de Status
@@ -4466,6 +4679,7 @@ function renderVolumetriaTable(records, sumPrevisto, sumBipados) {
                     await saveVolumetriaChanges();
                 }
             }
+            e.target.blur();
         });
     });
     
@@ -4488,9 +4702,9 @@ function showCarregamentoSaveStatus(state) {
     el.style.display = "inline-flex";
     el.style.opacity = "1";
     if (state === "saving") {
-        el.style.background = "rgba(59, 130, 246, 0.2)";
-        el.style.borderColor = "rgba(59, 130, 246, 0.4)";
-        el.style.color = "#60A5FA";
+        el.style.background = "rgba(230, 0, 18, 0.18)";
+        el.style.borderColor = "rgba(230, 0, 18, 0.4)";
+        el.style.color = "#FCA5A5";
         el.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
     } else if (state === "saved") {
         el.style.background = "rgba(16, 185, 129, 0.2)";
@@ -4570,6 +4784,7 @@ function formatTimeString(val) {
 // Salva alterações do painel de carregamento no backend
 async function saveCarregamentoChanges() {
     if (!volumetriaData || !volumetriaData.carregamento) return;
+    carregamentoIsSaving = true;
     showCarregamentoSaveStatus("saving");
     try {
         const resp = await fetch(`${API_BASE}/api/volumetria/carregamento/save`, {
@@ -4578,6 +4793,10 @@ async function saveCarregamentoChanges() {
             body: JSON.stringify({ carregamento: volumetriaData.carregamento })
         });
         if (resp.ok) {
+            const resJson = await resp.json().catch(() => null);
+            if (resJson && resJson.sync_version !== undefined && resJson.sync_version !== null) {
+                lastKnownVolumetriaVersion = resJson.sync_version;
+            }
             showCarregamentoSaveStatus("saved");
         } else {
             showCarregamentoSaveStatus("error");
@@ -4585,6 +4804,9 @@ async function saveCarregamentoChanges() {
     } catch (err) {
         console.error("Erro ao salvar carregamento:", err);
         showCarregamentoSaveStatus("error");
+    } finally {
+        carregamentoIsSaving = false;
+        carregamentoSaveTimeout = null;
     }
 }
 
@@ -4592,6 +4814,7 @@ function debouncedSaveCarregamento(delay = 400) {
     if (carregamentoSaveTimeout) clearTimeout(carregamentoSaveTimeout);
     showCarregamentoSaveStatus("saving");
     carregamentoSaveTimeout = setTimeout(() => {
+        carregamentoSaveTimeout = null;
         saveCarregamentoChanges();
     }, delay);
 }
@@ -4811,7 +5034,16 @@ function renderCarregamentoTable() {
         
         input.addEventListener("input", (e) => handleUpdate(e, false));
         input.addEventListener("change", (e) => handleUpdate(e, true));
-        input.addEventListener("blur", (e) => handleUpdate(e, true));
+        input.addEventListener("blur", (e) => {
+            handleUpdate(e, true);
+            if (volumetriaSyncPending) {
+                setTimeout(() => {
+                    if (!isVolumetriaUserEditing() && volumetriaSyncPending) {
+                        fetchAndApplyRemoteVolumetria();
+                    }
+                }, 250);
+            }
+        });
     });
     
     // Event listeners para status select
@@ -4826,6 +5058,7 @@ function renderCarregamentoTable() {
                 updateCarregamentoKPIs();
                 saveCarregamentoChanges();
             }
+            e.target.blur();
         });
     });
     
@@ -4842,11 +5075,17 @@ function renderCarregamentoTable() {
                 renderCarregamentoTable();
                 await saveCarregamentoChanges();
                 try {
-                    await fetch(`${API_BASE}/api/volumetria/carregamento/delete`, {
+                    const delCarrResp = await fetch(`${API_BASE}/api/volumetria/carregamento/delete`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ id: trId })
                     });
+                    if (delCarrResp.ok) {
+                        const delCarrJson = await delCarrResp.json().catch(() => null);
+                        if (delCarrJson && delCarrJson.sync_version !== undefined) {
+                            lastKnownVolumetriaVersion = delCarrJson.sync_version;
+                        }
+                    }
                 } catch(err){}
             }
         });
@@ -4934,7 +5173,7 @@ function renderVolumetriaCharts(records, totalBipados, coletas) {
                     '#F59E0B'  // Amarelo para coletas
                 ],
                 borderWidth: 2,
-                borderColor: '#111827'
+                borderColor: '#160B10'
             }]
         }, {
             plugins: {
@@ -4971,7 +5210,7 @@ function renderVolumetriaCharts(records, totalBipados, coletas) {
                     '#8B5CF6'  // Roxo
                 ],
                 borderWidth: 2,
-                borderColor: '#111827'
+                borderColor: '#160B10'
             }]
         }, {
             plugins: {
@@ -5012,6 +5251,11 @@ async function handleVolumetriaUpload(file) {
                 statusBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${res.message || "Planilha importada com sucesso!"}`;
             }
             volumetriaData = res.data;
+            if (res.sync_version !== undefined && res.sync_version !== null) {
+                lastKnownVolumetriaVersion = res.sync_version;
+            } else if (volumetriaData && volumetriaData.sync_version !== undefined) {
+                lastKnownVolumetriaVersion = volumetriaData.sync_version;
+            }
             populateVolumetriaFilters();
             filterAndRenderVolumetria();
             
@@ -5550,7 +5794,7 @@ function renderRankingCharts(ops, turnHours, mapColetaH, mapExpH, mapLoteH, totC
                 data: [totColeta, totLote, totExp],
                 backgroundColor: ['#3B82F6', '#F59E0B', '#8B5CF6'],
                 borderWidth: 2,
-                borderColor: '#111827'
+                borderColor: '#160B10'
             }]
         }, {
             plugins: {

@@ -527,6 +527,8 @@ def get_volumetria_data(data_ref=None):
                 sv_key = "Em Trânsito"
             elif "programa" in sv.lower():
                 sv_key = "Programado"
+            elif "planej" in sv.lower():
+                sv_key = "Planejado"
             else:
                 sv_key = sv
             status_viagem_dist[sv_key] = status_viagem_dist.get(sv_key, 0) + 1

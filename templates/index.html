@@ -14,17 +14,29 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Importa a fonte Outfit do Google Fonts para a tipografia premium do dashboard -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Importa a biblioteca FontAwesome para os icones vetoriais utilizados na interface -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Importa a biblioteca Chart.js via CDN para a renderizacao dos graficos interativos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Vincula a folha de estilos local style.css -->
-    <link rel="stylesheet" href="/style.css?v=96">
+    <link rel="stylesheet" href="/style.css?v=100">
 <!-- Fecha o cabecalho da pagina html -->
 </head>
 <!-- Abre o corpo da pagina onde os elementos visuais estao localizados -->
 <body>
+    <!-- Grade sutil e marca d'água J&T Express do tema da tela de login -->
+    <div class="jt-bg-grid" aria-hidden="true"></div>
+    <div class="jt-bg-watermark" aria-hidden="true">
+        <div class="jt-bg-row"><span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS</div>
+        <div class="jt-bg-row">J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span></div>
+        <div class="jt-bg-row"><span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS</div>
+        <div class="jt-bg-row">J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span>J&amp;T EXPRESS &nbsp;&bull;&nbsp; <span>J&amp;T EXPRESS</span></div>
+    </div>
+    <!-- Mascote oficial J&T Express (Mao-Mao) na faixa lateral direita em telas largas -->
+    <div class="jt-mascot-gutter" aria-hidden="true">
+        <img src="/jt-coelho.png?v=2" alt="Mascote J&amp;T Express">
+    </div>
     <!-- Container geral que encapsula todo o layout do dashboard -->
     <div class="app-container">
         <!-- Backdrop para fechar o menu no mobile ao clicar fora -->
@@ -33,13 +45,13 @@
         <aside class="sidebar" id="sidebar">
             <!-- Cabecalho interno da barra lateral contendo o logotipo -->
             <div class="sidebar-header">
-                <!-- Abre o container do logotipo do sistema -->
+                <!-- Abre o container do logotipo do sistema no mesmo padrao da tela de login -->
                 <div class="logo">
-                    <!-- Icone de caminhao/logistica do FontAwesome -->
-                    <i class="fa-solid fa-truck-ramp-box"></i>
-                    <!-- Nome da marca ou logotipo do dashboard em degradê -->
-                    <span>J&T Express<small style="display: block; font-size: 11px; font-weight: 500; color: #9CA3AF; margin-top: 2px; letter-spacing: 0.5px; -webkit-text-fill-color: #9CA3AF; background: none;">by Gustavo Frederico</small></span>
-                <!-- Fecha o container do logotipo -->
+                    <div class="logo-badge">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>J&amp;T EXPRESS</span>
+                    </div>
+                    <small class="logo-sub">DC Bauru &bull; by Gustavo Frederico</small>
                 </div>
                 <!-- Botão para fechar barra lateral no mobile -->
                 <button id="mobile-sidebar-close" class="mobile-close-btn" aria-label="Fechar filtros">
@@ -441,10 +453,10 @@
                 </div>
                 <!-- Container de exibicao de data/hora atualizada em tempo real -->
                 <div class="system-time" style="display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 14px; border-radius: 20px;">
-                    <i class="fa-regular fa-calendar-days" style="color: #38BDF8; font-size: 14px;"></i>
+                    <i class="fa-regular fa-calendar-days" style="color: #F87171; font-size: 14px;"></i>
                     <span id="live-date" style="color: #FFFFFF; font-weight: 700; font-size: 14px; margin-right: 4px;">--/--/----</span>
-                    <i class="fa-regular fa-clock" style="color: var(--color-blue); font-size: 13px;"></i>
-                    <span id="live-clock" style="color: #93C5FD; font-weight: 600; font-size: 13px;">--:--:--</span>
+                    <i class="fa-regular fa-clock" style="color: var(--jt-red); font-size: 13px;"></i>
+                    <span id="live-clock" style="color: #FCA5A5; font-weight: 600; font-size: 13px;">--:--:--</span>
                 </div>
             <!-- Fecha a barra de navegacao superior -->
             </header>
@@ -957,7 +969,7 @@
                             </div>
                         </div>
                         <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px;">
-                            <textarea id="script-fechamento-text" style="width: 100%; box-sizing: border-box; flex-grow: 1; min-height: 560px; background: #070B13; color: #E5E7EB; font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.6; padding: 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); resize: vertical; outline: none;">🎯 RESUMO DE FECHAMENTO OPERACIONAL
+                            <textarea id="script-fechamento-text" style="width: 100%; box-sizing: border-box; flex-grow: 1; min-height: 560px; background: rgba(10, 7, 10, 0.72); color: #E5E7EB; font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.6; padding: 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); resize: vertical; outline: none;">🎯 RESUMO DE FECHAMENTO OPERACIONAL
 
 📅 Data: 00/00/0000
 
@@ -999,7 +1011,7 @@ Obs: </textarea>
                             </div>
                         </div>
                         <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px;">
-                            <textarea id="script-inicio-text" style="width: 100%; box-sizing: border-box; flex-grow: 1; min-height: 560px; background: #070B13; color: #E5E7EB; font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.6; padding: 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); resize: vertical; outline: none;">📊 REPORT GROT - DC BAURU
+                            <textarea id="script-inicio-text" style="width: 100%; box-sizing: border-box; flex-grow: 1; min-height: 560px; background: rgba(10, 7, 10, 0.72); color: #E5E7EB; font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.6; padding: 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); resize: vertical; outline: none;">📊 REPORT GROT - DC BAURU
 
 📅 Data: *00/00/0000*
 
@@ -1356,8 +1368,8 @@ Total HC Mão na caixa:
                     }
                     .volumetria-cell-input:focus {
                         background: rgba(0, 0, 0, 0.6);
-                        border-color: #3B82F6;
-                        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+                        border-color: #E60012;
+                        box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.25);
                         color: #FFFFFF;
                     }
                     .volumetria-cell-input::placeholder {
@@ -1399,8 +1411,8 @@ Total HC Mão na caixa:
                     }
                     .volumetria-pedido-input:focus {
                         background: rgba(0, 0, 0, 0.6) !important;
-                        border-color: #60A5FA !important;
-                        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25) !important;
+                        border-color: #E60012 !important;
+                        box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.25) !important;
                         color: #FFFFFF !important;
                     }
                     .volumetria-status-select {
@@ -1418,7 +1430,23 @@ Total HC Mão na caixa:
                         text-align-last: center;
                     }
                     .volumetria-status-select option {
-                        background: #111827;
+                        background: #140B0F;
+                        color: #FFFFFF;
+                        font-weight: 600;
+                    }
+                    .volumetria-status-viagem-select {
+                        border-radius: 6px;
+                        font-size: 10.5px;
+                        font-weight: 600;
+                        padding: 2px 8px;
+                        height: 24px;
+                        cursor: pointer;
+                        outline: none;
+                        transition: all 0.2s ease;
+                        max-width: 155px;
+                    }
+                    .volumetria-status-viagem-select option {
+                        background: #140B0F;
                         color: #FFFFFF;
                         font-weight: 600;
                     }
@@ -1440,8 +1468,8 @@ Total HC Mão na caixa:
                     }
                     .volumetria-obs-input:focus {
                         background: rgba(0, 0, 0, 0.5);
-                        border-color: #3B82F6;
-                        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+                        border-color: #E60012;
+                        box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.25);
                         color: #FFFFFF;
                     }
                     .volumetria-obs-input::placeholder {
@@ -1470,8 +1498,8 @@ Total HC Mão na caixa:
                     }
                     .volumetria-pdd-input:focus {
                         background: rgba(0, 0, 0, 0.6) !important;
-                        border-color: #38BDF8 !important;
-                        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25) !important;
+                        border-color: #E60012 !important;
+                        box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.25) !important;
                         color: #FFFFFF !important;
                     }
                     .volumetria-pdd-input::placeholder {
@@ -1512,8 +1540,8 @@ Total HC Mão na caixa:
                     }
                     .carregamento-cell-input:focus {
                         background: rgba(0, 0, 0, 0.6);
-                        border-color: #38BDF8;
-                        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+                        border-color: #E60012;
+                        box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.25);
                         color: #FFFFFF;
                     }
                     .carregamento-veiculo-input {
@@ -1528,7 +1556,7 @@ Total HC Mão na caixa:
                     .carregamento-time-input {
                         width: 76px !important;
                         font-weight: 700 !important;
-                        color: #60A5FA !important;
+                        color: #FCA5A5 !important;
                     }
                     .carregamento-obs-input {
                         text-align: left !important;
@@ -1571,7 +1599,7 @@ Total HC Mão na caixa:
                         text-align-last: center;
                     }
                     .carregamento-status-select option {
-                        background: #111827;
+                        background: #140B0F;
                         color: #FFFFFF;
                         font-weight: 600;
                     }
@@ -1611,9 +1639,11 @@ Total HC Mão na caixa:
                         display: flex;
                         justify-content: space-between;
                         align-items: center;
-                        background: rgba(255, 255, 255, 0.03);
-                        border: 1px solid rgba(255, 255, 255, 0.08);
-                        border-radius: 10px;
+                        background: var(--bg-card);
+                        backdrop-filter: blur(20px);
+                        -webkit-backdrop-filter: blur(20px);
+                        border: 1px solid rgba(230, 0, 18, 0.24);
+                        border-radius: 12px;
                         padding: 8px 14px;
                         flex-wrap: wrap;
                         gap: 10px;
@@ -1623,13 +1653,17 @@ Total HC Mão na caixa:
                 <!-- Barra de Ações Rápidas do Painel -->
                 <div class="volumetria-top-bar">
                     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                        <span class="badge" style="background: rgba(59, 130, 246, 0.22); color: #60A5FA; padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.4); display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
-                            <i class="fa-solid fa-calendar-day" style="font-size: 16px; color: #38BDF8;"></i> 
-                            <span style="color: #93C5FD; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Data de Referência:</span> 
+                        <span class="badge" style="background: rgba(230, 0, 18, 0.18); color: #FCA5A5; padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(230, 0, 18, 0.4); display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 10px rgba(230, 0, 18, 0.15);">
+                            <i class="fa-solid fa-calendar-day" style="font-size: 16px; color: #F87171;"></i> 
+                            <span style="color: #FCA5A5; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Data de Referência:</span> 
                             <span id="volumetria-ref-date" style="font-size: 18px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.5px;">-</span>
                         </span>
                         <span style="font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,0.03); padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
                             Atualização: <strong id="volumetria-last-update" style="color: var(--text-primary); font-size: 12.5px;">-</strong>
+                        </span>
+                        <span id="volumetria-live-sync-badge" title="Sincronização automática em tempo real entre computadores" style="font-size: 11px; color: #34D399; background: rgba(16, 185, 129, 0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.28); display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                            <span style="width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981; display: inline-block;"></span>
+                            Sincronização ao vivo
                         </span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -1650,7 +1684,7 @@ Total HC Mão na caixa:
                         <div class="kpi-info" style="width: 100%;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <h3>Previsto</h3>
-                                <button id="btn-edit-vol-previsto" title="Editar volume previsto" style="background: none; border: none; color: #60A5FA; cursor: pointer; font-size: 11px; padding: 2px 4px;"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button id="btn-edit-vol-previsto" title="Editar volume previsto" style="background: none; border: none; color: #F87171; cursor: pointer; font-size: 11px; padding: 2px 4px;"><i class="fa-solid fa-pen-to-square"></i></button>
                             </div>
                             <span class="kpi-value" id="val-vol-previsto">-</span>
                         </div>
@@ -1739,7 +1773,7 @@ Total HC Mão na caixa:
                             <tfoot id="table-volumetria-footer" style="border-top: 2px solid rgba(255,255,255,0.2); font-weight: 700; background: rgba(255,255,255,0.04);">
                                 <tr>
                                     <td colspan="3" style="text-align: right; color: #9CA3AF; padding: 6px 8px; font-size: 11px;">TOTAIS:</td>
-                                    <td style="text-align: right; color: #60A5FA; padding: 6px 8px; font-size: 11.5px;" id="foot-vol-previsto">-</td>
+                                    <td style="text-align: right; color: #FCA5A5; padding: 6px 8px; font-size: 11.5px;" id="foot-vol-previsto">-</td>
                                     <td colspan="6"></td>
                                     <td style="text-align: right; color: #34D399; padding: 6px 8px; font-size: 12px;" id="foot-vol-bipado">-</td>
                                     <td></td>
@@ -1754,18 +1788,18 @@ Total HC Mão na caixa:
                     <div class="chart-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                             <h2 style="display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0; color: #FFFFFF;">
-                                <i class="fa-solid fa-truck-ramp-box" style="color: #38BDF8;"></i> Painel de Carregamento de Veículos
+                                <i class="fa-solid fa-truck-ramp-box" style="color: #F87171;"></i> Painel de Carregamento de Veículos
                             </h2>
-                            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600;">
+                            <span class="badge" style="background: rgba(230, 0, 18, 0.16); color: #FCA5A5; border: 1px solid rgba(230, 0, 18, 0.32); font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600;">
                                 <i class="fa-solid fa-clock-rotate-left"></i> Tempo de Carregamento
                             </span>
-                            <span class="badge" style="background: rgba(59, 130, 246, 0.18); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.35); font-size: 12px; padding: 3px 10px; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="fa-solid fa-calendar-day" style="color: #38BDF8;"></i> Data: <strong class="carr-ref-date-display" style="font-size: 14px; color: #FFFFFF; font-weight: 800;">-</strong>
+                            <span class="badge" style="background: rgba(230, 0, 18, 0.18); color: #FCA5A5; border: 1px solid rgba(230, 0, 18, 0.38); font-size: 12px; padding: 3px 10px; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-calendar-day" style="color: #F87171;"></i> Data: <strong class="carr-ref-date-display" style="font-size: 14px; color: #FFFFFF; font-weight: 800;">-</strong>
                             </span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span id="carregamento-save-status" style="display: none; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; transition: all 0.3s; opacity: 0; border: 1px solid transparent;"></span>
-                            <button id="btn-carregamento-add-row" type="button" class="btn btn-primary" style="padding: 5px 12px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0284C7, #0369A1); border: none; border-radius: 6px; color: #FFFFFF; font-weight: 600; cursor: pointer; box-shadow: 0 2px 6px rgba(2,132,199,0.3);">
+                            <button id="btn-carregamento-add-row" type="button" class="btn btn-primary" style="padding: 5px 12px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #E60012, #B91C1C); border: none; border-radius: 6px; color: #FFFFFF; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(230, 0, 18, 0.32);">
                                 <i class="fa-solid fa-plus"></i> + Adicionar Veículo
                             </button>
                         </div>
@@ -1892,7 +1926,7 @@ Total HC Mão na caixa:
 
             <!-- Modal / Dropzone de Upload de Planilha de Volumetria -->
             <div id="modal-volumetria-upload" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
-                <div class="modal-card glass" style="background: #111827; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 24px; width: 90%; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);">
+                <div class="modal-card glass" style="background: rgba(18, 10, 14, 0.94); border: 1px solid rgba(230, 0, 18, 0.35); border-radius: 16px; padding: 24px; width: 90%; max-width: 500px; box-shadow: 0 25px 60px rgba(0,0,0,0.65), 0 0 40px rgba(230,0,18,0.14);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
                         <h3 style="display: flex; align-items: center; gap: 10px; font-size: 16px; color: #FFFFFF; margin: 0;">
                             <i class="fa-solid fa-file-excel" style="color: #10B981;"></i> Importar Planilha de Volumetria
@@ -1904,8 +1938,8 @@ Total HC Mão na caixa:
                     <p style="font-size: 13px; color: #9CA3AF; margin-bottom: 20px; line-height: 1.5;">
                         Selecione ou arraste o arquivo Excel (.xlsx, .xls ou .csv) contendo a tabela de Volumetria para atualizar os dados operacionais do painel.
                     </p>
-                    <div id="volumetria-dropzone" style="border: 2px dashed rgba(59, 130, 246, 0.4); border-radius: 12px; padding: 30px 20px; text-align: center; background: rgba(59, 130, 246, 0.05); cursor: pointer; transition: all 0.2s;">
-                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 36px; color: #60A5FA; margin-bottom: 12px;"></i>
+                    <div id="volumetria-dropzone" style="border: 2px dashed rgba(230, 0, 18, 0.45); border-radius: 12px; padding: 30px 20px; text-align: center; background: rgba(230, 0, 18, 0.06); cursor: pointer; transition: all 0.2s;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 36px; color: #F87171; margin-bottom: 12px;"></i>
                         <p style="font-size: 14px; font-weight: 500; color: #FFFFFF; margin: 0 0 6px 0;">Clique para escolher ou arraste o arquivo aqui</p>
                         <span style="font-size: 11px; color: #9CA3AF;">Suporta .xlsx, .xls e .csv</span>
                         <input type="file" id="volumetria-file-input" accept=".xlsx,.xls,.csv" style="display: none;">
@@ -1916,7 +1950,7 @@ Total HC Mão na caixa:
 
             <!-- Modal: Adicionar Caminhão Extra (Volumetria Diária) -->
             <div id="modal-volumetria-add-truck" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
-                <div class="glass" style="background: #111827; border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; width: 100%; max-width: 580px; padding: 22px; box-shadow: 0 20px 30px rgba(0,0,0,0.6); color: #F3F4F6;">
+                <div class="glass" style="background: rgba(18, 10, 14, 0.94); border: 1px solid rgba(230, 0, 18, 0.35); border-radius: 14px; width: 100%; max-width: 580px; padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.65), 0 0 40px rgba(230,0,18,0.14); color: #F3F4F6;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 16px;">
                         <h3 style="font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; gap: 8px; margin: 0;">
                             <i class="fa-solid fa-truck-medical" style="color: #10B981;"></i> Adicionar Caminhão Extra / Viagem
@@ -1962,6 +1996,7 @@ Total HC Mão na caixa:
                                     <option value="Concluído: 已完成" selected>Concluído: 已完成</option>
                                     <option value="Em Trânsito: 在途中">Em Trânsito: 在途中</option>
                                     <option value="Programado: 已调度">Programado: 已调度</option>
+                                    <option value="Planejado">Planejado</option>
                                 </select>
                             </div>
                         </div>
@@ -2033,12 +2068,12 @@ Total HC Mão na caixa:
             <div id="panel-ranking" class="tab-panel" style="display: none; flex-direction: column; gap: 20px;">
                 
                 <!-- Barra de Ações Rápidas do Ranking -->
-                <div class="quick-actions-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: rgba(255,255,255,0.02); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div class="quick-actions-bar glass" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 18px; border-radius: 12px;">
                     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); font-weight: 600; padding: 4px 10px; border-radius: 20px; font-size: 12px;">
                             <i class="fa-solid fa-trophy"></i> Painel de Ranking & Produtividade
                         </span>
-                        <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.3); font-weight: 600; padding: 4px 10px; border-radius: 20px; font-size: 12px;">
+                        <span class="badge" style="background: rgba(230, 0, 18, 0.16); color: #FCA5A5; border: 1px solid rgba(230, 0, 18, 0.35); font-weight: 600; padding: 4px 10px; border-radius: 20px; font-size: 12px;">
                             <i class="fa-solid fa-clock"></i> Turno: 16h00 às 07h00
                         </span>
                         <span id="ranking-date-badge" style="font-size: 13px; color: #9CA3AF;">
@@ -2050,7 +2085,7 @@ Total HC Mão na caixa:
                         <button id="btn-ranking-clear" class="btn btn-secondary" title="Limpar dados do ranking e iniciar novo turno" style="font-size: 12px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; font-weight: 600; border-radius: 8px; cursor: pointer;">
                             <i class="fa-solid fa-trash-can"></i> Limpar / Novo Turno
                         </button>
-                        <button id="btn-ranking-upload-trigger" class="btn btn-primary" style="font-size: 12px; padding: 6px 14px; display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none; color: #FFFFFF; font-weight: 600; border-radius: 8px; cursor: pointer;">
+                        <button id="btn-ranking-upload-trigger" class="btn btn-primary" style="font-size: 12px; padding: 6px 14px; display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #E60012, #B91C1C); border: none; color: #FFFFFF; font-weight: 600; border-radius: 8px; cursor: pointer; box-shadow: 0 6px 18px rgba(230, 0, 18, 0.32);">
                             <i class="fa-solid fa-cloud-arrow-up"></i> Subir Digitalização
                         </button>
                     </div>
@@ -2059,21 +2094,21 @@ Total HC Mão na caixa:
                 <!-- Grid de 3 Cards no Topo (Design Executivo) -->
                 <section class="kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
                     <!-- Card 1: Previsto -->
-                    <div class="kpi-card" style="background: #0B111E; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; position: relative;">
-                        <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(37, 99, 235, 0.15); color: #3B82F6; border: 1px solid rgba(37, 99, 235, 0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                    <div class="kpi-card" style="padding: 14px 18px; display: flex; align-items: center; gap: 14px; position: relative;">
+                        <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(230, 0, 18, 0.16); color: #F87171; border: 1px solid rgba(230, 0, 18, 0.35); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-clipboard-list"></i>
                         </div>
                         <div style="display: flex; flex-direction: column; flex: 1;">
                             <span style="font-size: 11.5px; color: #9CA3AF; font-weight: 500;">Previsto</span>
                             <div style="display: flex; align-items: center; gap: 6px;">
                                 <span id="val-ranking-previsto" style="font-size: 20px; font-weight: 800; color: #FFFFFF;">0</span>
-                                <button id="btn-edit-ranking-previsto" title="Alterar valor previsto" style="background: none; border: none; color: #60A5FA; cursor: pointer; font-size: 11px; padding: 2px 4px; opacity: 0.8;"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button id="btn-edit-ranking-previsto" title="Alterar valor previsto" style="background: none; border: none; color: #F87171; cursor: pointer; font-size: 11px; padding: 2px 4px; opacity: 0.85;"><i class="fa-solid fa-pen-to-square"></i></button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Card 2: Bipado -->
-                    <div class="kpi-card" style="background: #0B111E; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <div class="kpi-card" style="padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
                         <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-barcode"></i>
                         </div>
@@ -2084,7 +2119,7 @@ Total HC Mão na caixa:
                     </div>
 
                     <!-- Card 3: Coletas -->
-                    <div class="kpi-card" style="background: #0B111E; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <div class="kpi-card" style="padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
                         <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                             <i class="fa-solid fa-truck-moving"></i>
                         </div>
@@ -2101,17 +2136,17 @@ Total HC Mão na caixa:
                 <!-- ==================================================== -->
                 <!-- SEÇÃO 1: TABELA GERAL HORA A HORA (Visão Consolidada) -->
                 <!-- ==================================================== -->
-                <section class="chart-card glass" style="width: 100%; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #0F172A;">
-                    <div style="background: #1E3A8A; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;">
+                <section class="chart-card glass" style="width: 100%; padding: 0; overflow: hidden; border-radius: 12px;">
+                    <div style="background: linear-gradient(135deg, rgba(230, 0, 18, 0.34), rgba(14, 9, 12, 0.92)); border-bottom: 1px solid rgba(230, 0, 18, 0.35); padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;">
                         <h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-clock" style="color: #93C5FD;"></i> Geral Hora a Hora
+                            <i class="fa-solid fa-clock" style="color: #FCA5A5;"></i> Geral Hora a Hora
                         </h3>
-                        <span style="font-size: 11px; color: #BFDBFE; font-weight: 500;">Visão por Setor Operacional</span>
+                        <span style="font-size: 11px; color: #FCA5A5; font-weight: 500;">Visão por Setor Operacional</span>
                     </div>
                     <div class="table-wrapper" style="overflow-x: auto; max-height: none; overflow-y: visible;">
                         <table class="data-table" id="table-ranking-geral-hora" style="width: 100%; border-collapse: collapse; margin: 0; font-size: 11.5px;">
                             <thead>
-                                <tr style="background: #1E40AF; color: #FFFFFF;">
+                                <tr style="background: rgba(185, 28, 28, 0.38); color: #FFFFFF;">
                                     <th style="padding: 6px 10px; border: 1px solid rgba(255,255,255,0.1); width: 85px; text-align: center; font-weight: 700;">Hora</th>
                                     <th style="padding: 6px 10px; border: 1px solid rgba(255,255,255,0.1); text-align: right; font-weight: 700; color: #93C5FD;">Coleta de Chegada</th>
                                     <th style="padding: 6px 10px; border: 1px solid rgba(255,255,255,0.1); text-align: right; font-weight: 700; color: #FDE68A;">Criação de Lote</th>
@@ -2123,7 +2158,7 @@ Total HC Mão na caixa:
                                     <td colspan="4" style="text-align: center; padding: 14px; color: #9CA3AF;">Carregando dados hora a hora...</td>
                                 </tr>
                             </tbody>
-                            <tfoot id="table-ranking-geral-hora-footer" style="background: #1E3A8A; color: #FFFFFF; font-weight: 800;">
+                            <tfoot id="table-ranking-geral-hora-footer" style="background: rgba(185, 28, 28, 0.35); color: #FFFFFF; font-weight: 800;">
                                 <!-- Preenchido dinamicamente via JS com TOTAL -->
                             </tfoot>
                         </table>
@@ -2136,17 +2171,17 @@ Total HC Mão na caixa:
                 <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; width: 100%;">
                     
                     <!-- 1. Ranking Coleta de Chegada (Top 10) -->
-                    <div class="chart-card glass" style="padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #0F172A;">
-                        <div style="background: #1E3A8A; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div class="chart-card glass" style="padding: 0; overflow: hidden; border-radius: 12px;">
+                        <div style="background: linear-gradient(135deg, rgba(230, 0, 18, 0.34), rgba(14, 9, 12, 0.92)); border-bottom: 1px solid rgba(230, 0, 18, 0.35); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
                             <h4 style="margin: 0; font-size: 12.5px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; gap: 6px;">
-                                <i class="fa-solid fa-truck-ramp-box" style="color: #93C5FD;"></i> Coleta de Chegada
+                                <i class="fa-solid fa-truck-ramp-box" style="color: #FCA5A5;"></i> Coleta de Chegada
                             </h4>
-                            <span id="badge-total-op-coleta" style="font-size: 11px; color: #93C5FD; font-weight: 600;">Top 10</span>
+                            <span id="badge-total-op-coleta" style="font-size: 11px; color: #FCA5A5; font-weight: 600;">Top 10</span>
                         </div>
                         <div class="table-wrapper" style="overflow-x: auto; max-height: none; overflow-y: visible;">
                             <table class="data-table" style="width: 100%; border-collapse: collapse; margin: 0; font-size: 11px;">
                                 <thead>
-                                    <tr style="background: #1E40AF; color: #FFFFFF;">
+                                    <tr style="background: rgba(185, 28, 28, 0.38); color: #FFFFFF;">
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); width: 55px; text-align: center; font-weight: 700;">Posição</th>
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); font-weight: 700;">Digitalizador</th>
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); width: 85px; text-align: right; font-weight: 700;">Quantidade</th>
@@ -2160,8 +2195,8 @@ Total HC Mão na caixa:
                     </div>
 
                     <!-- 2. Ranking Criação de Lote (Top 10) -->
-                    <div class="chart-card glass" style="padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #0F172A;">
-                        <div style="background: #1E3A8A; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div class="chart-card glass" style="padding: 0; overflow: hidden; border-radius: 12px;">
+                        <div style="background: linear-gradient(135deg, rgba(230, 0, 18, 0.34), rgba(14, 9, 12, 0.92)); border-bottom: 1px solid rgba(230, 0, 18, 0.35); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
                             <h4 style="margin: 0; font-size: 12.5px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-boxes-stacked" style="color: #FDE68A;"></i> Criação de Lote
                             </h4>
@@ -2170,7 +2205,7 @@ Total HC Mão na caixa:
                         <div class="table-wrapper" style="overflow-x: auto; max-height: none; overflow-y: visible;">
                             <table class="data-table" style="width: 100%; border-collapse: collapse; margin: 0; font-size: 11px;">
                                 <thead>
-                                    <tr style="background: #1E40AF; color: #FFFFFF;">
+                                    <tr style="background: rgba(185, 28, 28, 0.38); color: #FFFFFF;">
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); width: 55px; text-align: center; font-weight: 700;">Posição</th>
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); font-weight: 700;">Digitalizador</th>
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); width: 85px; text-align: right; font-weight: 700;">Quantidade</th>
@@ -2184,8 +2219,8 @@ Total HC Mão na caixa:
                     </div>
 
                     <!-- 3. Ranking Expedição (Top 10) -->
-                    <div class="chart-card glass" style="padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #0F172A;">
-                        <div style="background: #1E3A8A; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div class="chart-card glass" style="padding: 0; overflow: hidden; border-radius: 12px;">
+                        <div style="background: linear-gradient(135deg, rgba(230, 0, 18, 0.34), rgba(14, 9, 12, 0.92)); border-bottom: 1px solid rgba(230, 0, 18, 0.35); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
                             <h4 style="margin: 0; font-size: 12.5px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-dolly" style="color: #C4B5FD;"></i> Expedição
                             </h4>
@@ -2194,7 +2229,7 @@ Total HC Mão na caixa:
                         <div class="table-wrapper" style="overflow-x: auto; max-height: none; overflow-y: visible;">
                             <table class="data-table" style="width: 100%; border-collapse: collapse; margin: 0; font-size: 11px;">
                                 <thead>
-                                    <tr style="background: #1E40AF; color: #FFFFFF;">
+                                    <tr style="background: rgba(185, 28, 28, 0.38); color: #FFFFFF;">
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); width: 55px; text-align: center; font-weight: 700;">Posição</th>
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); font-weight: 700;">Digitalizador</th>
                                         <th style="padding: 5px 8px; border: 1px solid rgba(255,255,255,0.1); width: 85px; text-align: right; font-weight: 700;">Quantidade</th>
@@ -2237,7 +2272,7 @@ Total HC Mão na caixa:
                 </div>
 
                 <!-- Container com Iframe Embutido -->
-                <div class="glass" style="padding: 0; overflow: hidden; border-radius: 14px; background: #0f172a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); min-height: 850px; height: calc(100vh - 170px); position: relative;">
+                <div class="glass" style="padding: 0; overflow: hidden; border-radius: 14px; background: rgba(14, 9, 12, 0.85); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); min-height: 850px; height: calc(100vh - 170px); position: relative;">
                     <iframe id="iframe-pda" src="/pda/" style="width: 100%; height: 100%; border: none; display: block; border-radius: 14px; background: #f8fafc;" title="Controle e Gestão de PDAs"></iframe>
                 </div>
             </div>
@@ -2548,7 +2583,7 @@ Total HC Mão na caixa:
                                 <i class="fa-solid fa-copy"></i> Copiar Texto
                             </button>
                         </div>
-                        <textarea id="panel-rep-preview-text" readonly style="width: 100%; box-sizing: border-box; min-height: 520px; height: 100%; background: #070B13; color: #34D399; font-family: 'Courier New', Courier, monospace; font-size: 12px; line-height: 1.5; padding: 14px; border-radius: 10px; border: 1px solid rgba(37, 211, 102, 0.2); resize: vertical; outline: none;"></textarea>
+                        <textarea id="panel-rep-preview-text" readonly style="width: 100%; box-sizing: border-box; min-height: 520px; height: 100%; background: rgba(10, 7, 10, 0.72); color: #34D399; font-family: 'Courier New', Courier, monospace; font-size: 12px; line-height: 1.5; padding: 14px; border-radius: 10px; border: 1px solid rgba(37, 211, 102, 0.2); resize: vertical; outline: none;"></textarea>
                         <div id="panel-rep-feedback" style="display: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; text-align: center; font-weight: 600;"></div>
                     </div>
 
@@ -2558,10 +2593,10 @@ Total HC Mão na caixa:
 
             <!-- Modal / Dropzone de Upload de Planilha de Ranking / Digitalização (Multi-Setor) -->
             <div id="modal-ranking-upload" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center;">
-                <div class="modal-card glass" style="background: #111827; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 24px; width: 90%; max-width: 560px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);">
+                <div class="modal-card glass" style="background: rgba(18, 10, 14, 0.94); border: 1px solid rgba(230, 0, 18, 0.35); border-radius: 16px; padding: 24px; width: 90%; max-width: 560px; box-shadow: 0 25px 60px rgba(0,0,0,0.65), 0 0 40px rgba(230,0,18,0.14);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
                         <h3 style="display: flex; align-items: center; gap: 10px; font-size: 16px; color: #FFFFFF; margin: 0;">
-                            <i class="fa-solid fa-cloud-arrow-up" style="color: #60A5FA;"></i> Importar Relatório do B.I / Digitalização
+                            <i class="fa-solid fa-cloud-arrow-up" style="color: #F87171;"></i> Importar Relatório do B.I / Digitalização
                         </h3>
                         <button id="btn-close-ranking-modal" style="background: none; border: none; color: #9CA3AF; cursor: pointer; font-size: 18px;">
                             <i class="fa-solid fa-xmark"></i>
@@ -2572,8 +2607,8 @@ Total HC Mão na caixa:
                     </p>
 
                     <!-- Dropzone Geral (B.I Geral / Multi-Abas / Multi-Arquivos) -->
-                    <div id="ranking-dropzone" style="border: 2px dashed rgba(59, 130, 246, 0.45); border-radius: 12px; padding: 26px 20px; text-align: center; background: rgba(59, 130, 246, 0.06); cursor: pointer; transition: all 0.2s; margin-bottom: 16px;">
-                        <i class="fa-solid fa-file-excel" style="font-size: 34px; color: #60A5FA; margin-bottom: 10px;"></i>
+                    <div id="ranking-dropzone" style="border: 2px dashed rgba(230, 0, 18, 0.45); border-radius: 12px; padding: 26px 20px; text-align: center; background: rgba(230, 0, 18, 0.06); cursor: pointer; transition: all 0.2s; margin-bottom: 16px;">
+                        <i class="fa-solid fa-file-excel" style="font-size: 34px; color: #F87171; margin-bottom: 10px;"></i>
                         <p style="font-size: 14px; font-weight: 600; color: #FFFFFF; margin: 0 0 4px 0;">Clique ou arraste a planilha do B.I aqui</p>
                         <span style="font-size: 11.5px; color: #9CA3AF;">Suporta arquivos do B.I (.xlsx, .xls, .csv, .txt) com todos os setores ou múltiplos arquivos</span>
                         <input type="file" id="ranking-file-input" accept=".xlsx,.xls,.csv,.txt" multiple style="display: none;">
@@ -2621,7 +2656,7 @@ Total HC Mão na caixa:
     </div>
     
     <!-- Importa a logica do dashboard no arquivo local app.js -->
-    <script src="/app.js?v=106"></script>
+    <script src="/app.js?v=109"></script>
 <!-- Fecha o corpo do documento html -->
 </body>
 <!-- Fecha a tag html -->
