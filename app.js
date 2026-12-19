@@ -4238,8 +4238,8 @@ function filterAndRenderVolumetria() {
         const p = (pdd || "").toUpperCase();
         if (p.includes("SP BRE") || p.includes("BRE")) return 1;
         if (p.includes("SP RBP") || p.includes("RBP") || p.includes("SN RAO") || p.includes("RAO")) return 2;
-        if (p.includes("IBG")) return 3;
-        if (p.includes("EXT")) return 4;
+        if (p.includes("SP GRU") || p.includes("GRU")) return 3;
+        if (p.includes("IBG")) return 4;
         return 5;
     }
 

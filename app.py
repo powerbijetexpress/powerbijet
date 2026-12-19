@@ -5196,10 +5196,10 @@ def _load_volumetria_data_internal():
             print("Erro ao ler volumetria_data.json:", e)
     return None
 
-ALLOWED_VOLUMETRIA_PDD = ['SP BRE', 'SP RBP', 'SN RAO', 'F IBG-SP', 'DC EXT-SP', 'EXT-SP', 'EXT -MG']
+ALLOWED_VOLUMETRIA_PDD = ['SP BRE', 'SP RBP', 'SN RAO', 'SP GRU', 'F IBG-SP']
 
 def _sort_volumetria_records(records):
-    """Ordena os registros da Volumetria Diária agrupando por base (SP BRE, SP RBP, IBG, DC EXT-SP) e horário."""
+    """Ordena os registros da Volumetria Diária agrupando por base (SP BRE, SP RBP, SP GRU, F IBG-SP) e horário."""
     if not records:
         return []
         
@@ -5209,9 +5209,9 @@ def _sort_volumetria_records(records):
             pdd_prio = 1
         elif "SP RBP" in pdd or "RBP" in pdd or "SN RAO" in pdd or "RAO" in pdd:
             pdd_prio = 2
-        elif "IBG" in pdd:
+        elif "SP GRU" in pdd or "GRU" in pdd:
             pdd_prio = 3
-        elif "EXT" in pdd:
+        elif "IBG" in pdd:
             pdd_prio = 4
         else:
             pdd_prio = 5
@@ -5224,24 +5224,24 @@ def _sort_volumetria_records(records):
 
 def resolve_volumetria_base_name(orig='', dest='', rota='', cod_p='', cod_c=''):
     """Identifica com precisão se a viagem é de uma das 4 bases de transferência de DC Bauru:
-    SP BRE, SP RBP (antigo SN RAO), F IBG-SP ou DC EXT-SP (antigo EXT-SP / EXT -MG), retornando SEMPRE o nome formatado da base e nunca códigos numéricos."""
+    SP BRE, SP RBP (antigo SN RAO), SP GRU ou F IBG-SP, retornando SEMPRE o nome formatado da base e nunca códigos numéricos."""
     text = f"{orig} {dest} {rota} {cod_p} {cod_c}".strip().upper()
 
     # 1. SP BRE (código 31101 ou nome/rota contendo BRE)
     if 'SP BRE' in text or '31101' in text or 'BRE-' in text or 'BRE ' in text or text == 'BRE':
         return 'SP BRE'
         
-    # 2. SP RBP (antigo SN RAO - código 31601 ou nome/rota contendo RBP ou RAO)
-    if 'SP RBP' in text or 'RBP' in text or 'SN RAO' in text or '31601' in text or 'RAO-' in text or 'RAO ' in text or text == 'RAO':
+    # 2. SP RBP (antigo SN RAO - códigos 31601 / 31901 ou nome/rota contendo RBP ou RAO)
+    if 'SP RBP' in text or 'RBP' in text or 'SN RAO' in text or '31601' in text or '31901' in text or 'RAO-' in text or 'RAO ' in text or text == 'RAO':
         return 'SP RBP'
         
-    # 3. F IBG-SP (código 316375 ou nome/rota contendo IBG / Ibitinga)
+    # 3. SP GRU (código 30001 ou nome/rota contendo SP GRU / GRU)
+    if 'SP GRU' in text or '30001' in text or 'GRU-' in text or 'GRU ' in text or text.endswith(' GRU') or text == 'GRU':
+        return 'SP GRU'
+        
+    # 4. F IBG-SP (código 316375 ou nome/rota contendo IBG / Ibitinga)
     if 'IBG' in text or '316375' in text or 'IBITINGA' in text:
         return 'F IBG-SP'
-        
-    # 4. DC EXT-SP (antigo EXT-SP / EXT -MG / DC EXT - códigos 535001, 535104 ou rotas M209 / M109 / EXT)
-    if 'DC EXT-SP' in text or 'EXT-SP' in text or 'DC EXT' in text or 'EXT -MG' in text or 'EXT-MG' in text or '535001' in text or '535104' in text or 'M209' in text or 'M109' in text or 'EXT' in text:
-        return 'DC EXT-SP'
         
     return None
 
@@ -5385,7 +5385,7 @@ def _parse_volumetria_excel(file_path):
             cod_p_val = str(row[col_cod_p] if col_cod_p and pd.notna(row[col_cod_p]) else '').strip()
             cod_c_val = str(row[col_cod_c] if col_cod_c and pd.notna(row[col_cod_c]) else '').strip()
 
-            # Identificação estrita e NOME PADRONIZADO (SP BRE, SN RAO, F IBG-SP, EXT -MG - NUNCA números como 31101)
+            # Identificação estrita e NOME PADRONIZADO (SP BRE, SP RBP, SP GRU, F IBG-SP - NUNCA números como 31101)
             target_base = resolve_volumetria_base_name(orig_val, dest_val, rota_val, cod_p_val, cod_c_val)
             if not target_base:
                 continue
@@ -5628,12 +5628,12 @@ def upload_volumetria_file():
                 "success": True, 
                 "data": processed, 
                 "sync_version": sync_ver,
-                "message": f"Planilha importada com sucesso! {total_rec} carros de transferência filtrados (SP BRE, SP RBP, IBG, DC EXT-SP)."
+                "message": f"Planilha importada com sucesso! {total_rec} carros de transferência filtrados (SP BRE, SP RBP, SP GRU, F IBG-SP)."
             })
         else:
             return jsonify({
                 "success": False, 
-                "error": "Nenhum carro das bases de transferência permitidas (SP BRE, SP RBP, IBG, DC EXT-SP) foi encontrado na planilha."
+                "error": "Nenhum carro das bases de transferência permitidas (SP BRE, SP RBP, SP GRU, F IBG-SP) foi encontrado na planilha."
             }), 400
     except Exception as e:
         return jsonify({"success": False, "error": f"Erro ao processar o arquivo: {str(e)}"}), 500

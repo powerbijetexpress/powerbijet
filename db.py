@@ -459,7 +459,7 @@ def save_volumetria_data(data_dict, replace_all=False):
     return True
 
 def _sort_volumetria_records(records):
-    """Ordena os registros da Volumetria Diária agrupando por base (SP BRE, SP RBP, IBG, DC EXT-SP) e horário."""
+    """Ordena os registros da Volumetria Diária agrupando por base (SP BRE, SP RBP, SP GRU, F IBG-SP) e horário."""
     if not records:
         return []
         
@@ -469,9 +469,9 @@ def _sort_volumetria_records(records):
             pdd_prio = 1
         elif "SP RBP" in pdd or "RBP" in pdd or "SN RAO" in pdd or "RAO" in pdd:
             pdd_prio = 2
-        elif "IBG" in pdd:
+        elif "SP GRU" in pdd or "GRU" in pdd:
             pdd_prio = 3
-        elif "EXT" in pdd:
+        elif "IBG" in pdd:
             pdd_prio = 4
         else:
             pdd_prio = 5
